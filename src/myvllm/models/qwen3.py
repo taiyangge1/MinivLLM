@@ -1,8 +1,21 @@
-from myvllm.layers import *
-import torch 
+import torch
+import torch.distributed as dist
 import torch.nn as nn
 
-# Qwen3Attention: 
+from myvllm.layers import (
+    Attention,
+    LayerNorm,
+    ParallelLMHead,
+    QKVColumnParallelLinear,
+    RotaryEmbedding,
+    RowParallelLinear,
+    VocabParallelEmbedding,
+)
+from myvllm.models.common import GatedMLP
+from myvllm.utils.context import get_context
+
+
+# Qwen3Attention:
 # qkv projection
 # if not qkv_bias: then rms_norm
 # apply rotary embedding to q, k
@@ -23,7 +36,7 @@ class Qwen3Attention(nn.Module):
         block_size: int = 256,
     ):
         super().__init__()
-        self.tp_size = dist.get_world_size()
+        self.tp_size = dist.get_world_size() if dist.is_initialized() else 1
 
         self.total_num_heads = num_heads
         self.num_heads = num_heads // self.tp_size
@@ -47,31 +60,23 @@ class Qwen3Attention(nn.Module):
         self.qkv_bias = qkv_bias
 
         # Q and K norms as used in Qwen3
-        self.q_norm = LayerNorm(torch.ones(head_dim))
-        self.k_norm = LayerNorm(torch.ones(head_dim))
+        self.q_norm = LayerNorm(torch.ones(head_dim), eps=rms_norm_epsilon)
+        self.k_norm = LayerNorm(torch.ones(head_dim), eps=rms_norm_epsilon)
 
         self.rotary_emb = RotaryEmbedding(
-            base=base,
-            rotary_embedding=head_dim,
-            max_position=max_position
+            base=base, rotary_embedding=head_dim, max_position=max_position
         )
 
-        self.attention = Attention(
-            self.num_heads,
-            head_dim,
-            scale,
-            self.num_kv_heads,
-            block_size
-        )
+        self.attention = Attention(self.num_heads, head_dim, scale, self.num_kv_heads, block_size)
 
         self.o_proj = RowParallelLinear(
             input_size=head_dim * self.total_num_heads,
             output_size=hidden_size,
-            bias=False,
+            bias=qkv_bias,
         )
 
     def forward(
-        self, 
+        self,
         x: torch.Tensor,
         positions: torch.Tensor,
     ) -> torch.Tensor:
@@ -103,12 +108,9 @@ class Qwen3Attention(nn.Module):
             k = k.view(B, N, self.num_kv_heads, self.head_dim)
             v = v.view(B, N, self.num_kv_heads, self.head_dim)
 
-        # Apply Q and K norms - these are used in Qwen3 to stabilize attention
-        # Applied to q and k because they participate in attention_weight computation
-        # Removes possibility of large numbers that cause softmax instability
-        if self.qkv_bias is False:
-            q = self.q_norm(q)
-            k = self.k_norm(k)
+        # Qwen3 always normalizes Q/K, independently of projection bias.
+        q = self.q_norm(q)
+        k = self.k_norm(k)
 
         q, k = self.rotary_emb(positions, q, k)
 
@@ -122,40 +124,14 @@ class Qwen3Attention(nn.Module):
 
         return o
 
+
 # Qwen3MLP
 # gate_up
 # activateion
 # gate_down
-class Qwen3MLP(nn.Module):
-    def __init__(
-        self,
-        hidden_size: int,
-        intermediate_size: int,
-        bias: bool = True,
-    ):
-        super().__init__()
-        self.gate_up = MergedColumnParallelLinear(
-            input_size=hidden_size,
-            output_sizes=[intermediate_size] * 2,
-            bias=bias,
-        )
-        self.activation = SiluAndMul()
-        self.down_proj = RowParallelLinear(
-            input_size=intermediate_size,
-            output_size=hidden_size,
-            bias=bias,
-        )
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.down_proj(self.activation(self.gate_up(x)))
-        return x
+Qwen3MLP = GatedMLP  # Compatibility alias for existing imports.
 
 
-# Qwen3DecoderLayer
-# input_layernorm, also consider residual
-# self_attn
-# layer_norm post attention
-# mlp
 class Qwen3DecoderLayer(nn.Module):
     def __init__(
         self,
@@ -174,7 +150,7 @@ class Qwen3DecoderLayer(nn.Module):
     ):
         super().__init__()
         gamma = torch.ones(hidden_size)
-        self.input_layernorm = LayerNorm(gamma)
+        self.input_layernorm = LayerNorm(gamma, eps=rms_norm_epsilon)
         self.self_attn = Qwen3Attention(
             hidden_size=hidden_size,
             num_heads=num_heads,
@@ -187,7 +163,7 @@ class Qwen3DecoderLayer(nn.Module):
             max_position=max_position,
             block_size=block_size,
         )
-        self.post_attention_layernorm = LayerNorm(gamma)
+        self.post_attention_layernorm = LayerNorm(gamma, eps=rms_norm_epsilon)
         self.mlp = Qwen3MLP(
             hidden_size=hidden_size,
             intermediate_size=intermediate_size,
@@ -200,29 +176,17 @@ class Qwen3DecoderLayer(nn.Module):
         else:
             residual = x  # Save BEFORE normalization
             x = self.input_layernorm(x)
-        # Compute positions based on context (respecting sequence boundaries for batched prefill)
-        from myvllm.utils import get_context
-        context = get_context()
-        if context.is_prefill and context.cu_seqlens_q is not None:
-            # For batched prefill, create positions that restart at 0 for each sequence
-            positions = []
-            cu_seqlens = context.cu_seqlens_q.cpu().tolist()
-            for i in range(len(cu_seqlens) - 1):
-                seq_len = cu_seqlens[i+1] - cu_seqlens[i]
-                positions.extend(range(seq_len))
-            positions = torch.tensor(positions, dtype=torch.long, device=x.device)
-        elif context.is_prefill:
-            # For single sequence prefill, use sequential positions
-            positions = torch.arange(x.size(0), device=x.device)
-        else:
-            # For decode, use context_lens - 1 as positions (current position for each sequence)
-            positions = context.context_lens - 1
+        # Positions are prepared once by ModelRunner and captured with CUDA graphs.
+        positions = get_context().positions
+        if positions is None:
+            raise ValueError("Model execution requires context.positions")
 
         x = self.self_attn(x, positions=positions)
         # Residual connection always on for attention output
         x, residual = self.post_attention_layernorm(x, residual)
         x = self.mlp(x)
         return x, residual
+
 
 # Qwen3Model
 # embedding
@@ -248,27 +212,29 @@ class Qwen3Model(nn.Module):
     ):
         super().__init__()
         self.embed_tokens = VocabParallelEmbedding(
-            num_embeddings=vocab_size,
-            embedding_dim = hidden_size
+            num_embeddings=vocab_size, embedding_dim=hidden_size
         )
-        self.layers = nn.ModuleList([
-            Qwen3DecoderLayer(
-                hidden_size=hidden_size,
-                num_heads=num_heads,
-                head_dim=head_dim,
-                scale=scale,
-                num_kv_heads=num_kv_heads,
-                rms_norm_epsilon=rms_norm_epsilon,
-                qkv_bias=qkv_bias,
-                base=base,
-                max_position=max_position,
-                intermediate_size=intermediate_size,
-                ffn_bias=ffn_bias,
-                block_size=block_size,
-            ) for _ in range(num_layers)
-        ])
+        self.layers = nn.ModuleList(
+            [
+                Qwen3DecoderLayer(
+                    hidden_size=hidden_size,
+                    num_heads=num_heads,
+                    head_dim=head_dim,
+                    scale=scale,
+                    num_kv_heads=num_kv_heads,
+                    rms_norm_epsilon=rms_norm_epsilon,
+                    qkv_bias=qkv_bias,
+                    base=base,
+                    max_position=max_position,
+                    intermediate_size=intermediate_size,
+                    ffn_bias=ffn_bias,
+                    block_size=block_size,
+                )
+                for _ in range(num_layers)
+            ]
+        )
         gamma = torch.ones(hidden_size)
-        self.norm = LayerNorm(gamma)
+        self.norm = LayerNorm(gamma, eps=rms_norm_epsilon)
 
     def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
         x = self.embed_tokens(input_ids)
@@ -279,17 +245,9 @@ class Qwen3Model(nn.Module):
         return x
 
 
-
 # Qwen3ForCausalLM
 # add lm_head on top of Qwen3Model
 class Qwen3ForCausalLM(nn.Module):
-    packed_module_mapping = {
-        "q_proj": ('q_proj', 'q'),
-        "k_proj": ('k_proj', 'k'),
-        "v_proj": ('v_proj', 'v'),
-        "gate_up": ('gate_up_proj', '0'),
-        "gate_down": ('gate_down_proj', '1'),
-    }
     def __init__(
         self,
         vocab_size: int,
@@ -326,29 +284,14 @@ class Qwen3ForCausalLM(nn.Module):
             num_layers=num_layers,
             block_size=block_size,
         )
-        self.lm_head = ParallelLMHead(
-            num_embeddings=vocab_size,
-            embedding_dim=hidden_size
-        )
+        self.lm_head = ParallelLMHead(num_embeddings=vocab_size, embedding_dim=hidden_size)
         if tie_word_embeddings:
             self.lm_head.weight = self.model.embed_tokens.weight
 
     def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
         x = self.model(input_ids)
-        return x 
+        return x
 
     def compute_logits(self, hidden_states: torch.Tensor) -> torch.Tensor:
         logits = self.lm_head(hidden_states)
         return logits
-
-if __name__ == "__main__":
-    model = Qwen3ForCausalLM(
-        vocab_size=50257,
-        hidden_size=768,
-        num_heads=12,
-        head_dim=64,
-        intermediate_size=3072,
-        num_layers=2,
-    )
-    input_ids = torch.randint(0, 50257, (2, 16)).cuda()
-    output = model(input_ids)

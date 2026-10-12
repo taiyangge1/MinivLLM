@@ -1,0 +1,4 @@
+prefix cache
+chunked prefill 1
+spec decode
+flash decoding

@@ -1,9 +1,21 @@
-from myvllm.layers import *
-
 from typing import Tuple
 
-import torch 
+import torch
+import torch.distributed as dist
 import torch.nn as nn
+
+from myvllm.layers import (
+    Attention,
+    LayerNorm,
+    ParallelLMHead,
+    QKVColumnParallelLinear,
+    RotaryEmbedding,
+    RowParallelLinear,
+    VocabParallelEmbedding,
+)
+from myvllm.models.common import GatedMLP
+from myvllm.utils.context import get_context
+
 
 class LlamaAttn(nn.Module):
     def __init__(
@@ -19,7 +31,7 @@ class LlamaAttn(nn.Module):
         block_size: int = 256,
     ):
         super().__init__()
-        self.tp_size = dist.get_world_size()
+        self.tp_size = dist.get_world_size() if dist.is_initialized() else 1
 
         self.total_num_heads = num_qo_heads
         self.num_heads = num_qo_heads // self.tp_size
@@ -40,29 +52,29 @@ class LlamaAttn(nn.Module):
 
         self.q_size = head_dim * self.num_heads
         self.kv_size = head_dim * self.num_kv_heads
-        
+
         # Llama 3.2 does not have q_norm or k_norm
 
         self.rotary_emb = RotaryEmbedding(
             base=rope_base,
             rotary_embedding=head_dim,
             max_position=max_position_embeddings,
-            is_llama3=True
+            is_llama3=True,
         )
         self.attention = Attention(
-            num_heads=num_qo_heads,
+            num_heads=self.num_heads,
             head_dim=head_dim,
-            num_kv_heads=num_kv_heads,
+            num_kv_heads=self.num_kv_heads,
             block_size=block_size,
         )
         self.o_proj = RowParallelLinear(
-            input_size= head_dim * num_qo_heads,
+            input_size=head_dim * num_qo_heads,
             output_size=hidden_size,
-            bias=False,
+            bias=has_attn_bias,
         )
 
     def forward(
-        self, 
+        self,
         x: torch.Tensor,
         positions: torch.Tensor,
     ) -> torch.Tensor:
@@ -94,7 +106,7 @@ class LlamaAttn(nn.Module):
             k = k.view(B, N, self.num_kv_heads, self.head_dim)
             v = v.view(B, N, self.num_kv_heads, self.head_dim)
 
-        q, k = self.rotary_emb(positions, q, k) 
+        q, k = self.rotary_emb(positions, q, k)
 
         o = self.attention(q, k, v)
         # o shape: (B*N, num_heads, head_dim)     - Per-GPU, different heads per GPU
@@ -105,40 +117,15 @@ class LlamaAttn(nn.Module):
         # Output: (B*N, hidden_size) REPLICATED on all GPUs (after all_reduce)
 
         return o
-    
+
+
 # LlamaMLP
 # gate_up
 # activateion
 # gate_down
-class LlamaMLP(nn.Module):
-    def __init__(
-        self,
-        hidden_size: int,
-        intermediate_size: int,
-        bias: bool = True,
-    ):
-        super().__init__()
-        self.gate_up = MergedColumnParallelLinear(
-            input_size=hidden_size,
-            output_sizes=[intermediate_size] * 2,
-            bias=bias,
-        )
-        self.activation = SiluAndMul()
-        self.down_proj = RowParallelLinear(
-            input_size=intermediate_size,
-            output_size=hidden_size,
-            bias=bias,
-        )
+LlamaMLP = GatedMLP  # Compatibility alias for existing imports.
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.down_proj(self.activation(self.gate_up(x)))
-        return x
 
-# LlamaDecoderLayer
-# input_layernorm, also consider residual
-# self_attn
-# layer_norm post attention
-# mlp
 class LlamaDecoderLayer(nn.Module):
     def __init__(
         self,
@@ -156,7 +143,7 @@ class LlamaDecoderLayer(nn.Module):
     ):
         super().__init__()
         gamma = torch.ones(hidden_size)
-        self.input_layernorm = LayerNorm(gamma)
+        self.input_layernorm = LayerNorm(gamma, eps=rms_norm_epsilon)
         self.self_attn = LlamaAttn(
             hidden_size=hidden_size,
             head_dim=head_dim,
@@ -168,11 +155,9 @@ class LlamaDecoderLayer(nn.Module):
             max_position_embeddings=max_position_embeddings,
             block_size=block_size,
         )
-        self.post_attention_layernorm = LayerNorm(gamma)
+        self.post_attention_layernorm = LayerNorm(gamma, eps=rms_norm_epsilon)
         self.mlp = LlamaMLP(
-            hidden_size=hidden_size,
-            intermediate_size=intermediate_size,
-            bias=ffn_bias
+            hidden_size=hidden_size, intermediate_size=intermediate_size, bias=ffn_bias
         )
 
     def forward(
@@ -185,30 +170,18 @@ class LlamaDecoderLayer(nn.Module):
         else:
             residual = x  # Save BEFORE normalization
             x = self.input_layernorm(x)
-        # Compute positions based on context (respecting sequence boundaries for batched prefill)
-        from myvllm.utils import get_context
-        context = get_context()
-        if context.is_prefill and context.cu_seqlens_q is not None:
-            # For batched prefill, create positions that restart at 0 for each sequence
-            positions = []
-            cu_seqlens = context.cu_seqlens_q.cpu().tolist()
-            for i in range(len(cu_seqlens) - 1):
-                seq_len = cu_seqlens[i+1] - cu_seqlens[i]
-                positions.extend(range(seq_len))
-            positions = torch.tensor(positions, dtype=torch.long, device=x.device)
-        elif context.is_prefill:
-            # For single sequence prefill, use sequential positions
-            positions = torch.arange(x.size(0), device=x.device)
-        else:
-            # For decode, use context_lens - 1 as positions (current position for each sequence)
-            positions = context.context_lens - 1
+        # Positions are prepared once by ModelRunner and captured with CUDA graphs.
+        positions = get_context().positions
+        if positions is None:
+            raise ValueError("Model execution requires context.positions")
 
         x = self.self_attn(x, positions=positions)
         # Residual connection always on for attention output
         x, residual = self.post_attention_layernorm(x, residual)
         x = self.mlp(x)
         return x, residual
-    
+
+
 # LlamaModel
 # embedding
 # layers stack
@@ -236,23 +209,26 @@ class LlamaModel(nn.Module):
             num_embeddings=vocab_size,
             embedding_dim=hidden_size,
         )
-        self.layers = nn.ModuleList([
-            LlamaDecoderLayer(
-                hidden_size=hidden_size,
-                head_dim=head_dim,
-                num_qo_heads=num_qo_heads,
-                num_kv_heads=num_kv_heads,
-                has_attn_bias=has_attn_bias,
-                rms_norm_epsilon=rms_norm_epsilon,
-                rope_base=rope_base,
-                max_position_embeddings=max_position_embeddings,
-                intermediate_size=intermediate_size,
-                ffn_bias=ffn_bias,
-                block_size=block_size,
-            ) for _ in range(num_layers)
-        ])
+        self.layers = nn.ModuleList(
+            [
+                LlamaDecoderLayer(
+                    hidden_size=hidden_size,
+                    head_dim=head_dim,
+                    num_qo_heads=num_qo_heads,
+                    num_kv_heads=num_kv_heads,
+                    has_attn_bias=has_attn_bias,
+                    rms_norm_epsilon=rms_norm_epsilon,
+                    rope_base=rope_base,
+                    max_position_embeddings=max_position_embeddings,
+                    intermediate_size=intermediate_size,
+                    ffn_bias=ffn_bias,
+                    block_size=block_size,
+                )
+                for _ in range(num_layers)
+            ]
+        )
         gamma = torch.ones(hidden_size)
-        self.norm = LayerNorm(gamma)
+        self.norm = LayerNorm(gamma, eps=rms_norm_epsilon)
 
     def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
         x = self.embed_tokens(input_ids)
@@ -265,22 +241,22 @@ class LlamaModel(nn.Module):
 
 class LlamaForCausalLM(nn.Module):
     def __init__(
-            self,
-            vocab_size: int = 128256,
-            hidden_size: int = 2048,
-            head_dim: int = 64,
-            num_qo_heads: int = 32,
-            num_kv_heads: int = 8,
-            has_attn_bias: bool = False,
-            rms_norm_epsilon: float = 1e-5,
-            rope_base: int = 500000,
-            max_position_embeddings: int = 131072,
-            intermediate_size: int = 8192,
-            ffn_bias: bool = False,
-            num_layers: int = 16,
-            block_size: int = 256,
-            tie_word_embeddings: bool = True
-        ):
+        self,
+        vocab_size: int = 128256,
+        hidden_size: int = 2048,
+        head_dim: int = 64,
+        num_qo_heads: int = 32,
+        num_kv_heads: int = 8,
+        has_attn_bias: bool = False,
+        rms_norm_epsilon: float = 1e-5,
+        rope_base: int = 500000,
+        max_position_embeddings: int = 131072,
+        intermediate_size: int = 8192,
+        ffn_bias: bool = False,
+        num_layers: int = 16,
+        block_size: int = 256,
+        tie_word_embeddings: bool = True,
+    ):
         super().__init__()
         self.model = LlamaModel(
             vocab_size=vocab_size,
@@ -306,7 +282,7 @@ class LlamaForCausalLM(nn.Module):
 
     def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
         x = self.model(input_ids)
-        return x 
+        return x
 
     def compute_logits(self, hidden_states: torch.Tensor) -> torch.Tensor:
         logits = self.lm_head(hidden_states)

@@ -1,214 +1,86 @@
+"""Stream checkpoint tensors through the owning layer's TP-aware loader."""
+
+from pathlib import Path
+
 import torch
-from torch import nn
-import os
 from safetensors import safe_open
-from transformers import AutoConfig
-import re
+
+# HF projection -> (our packed parameter, shard selector).
+PACKED_PROJECTIONS = {
+    "q_proj": ("qkv_projection", "q"),
+    "k_proj": ("qkv_projection", "k"),
+    "v_proj": ("qkv_projection", "v"),
+    "gate_proj": ("gate_up", 0),
+    "up_proj": ("gate_up", 1),
+}
 
 
 def default_weight_loader(param, weight):
-    """Default weight loader that copies weight data to parameter."""
     if param.shape != weight.shape:
-        raise ValueError(f"Shape mismatch: param {param.shape} vs weight {weight.shape}")
+        raise ValueError(
+            f"Shape mismatch: parameter {tuple(param.shape)}, checkpoint {tuple(weight.shape)}"
+        )
     param.data.copy_(weight)
 
 
-def load_weights_from_checkpoint(model: nn.Module, model_name_or_path: str):
+def load_weights_from_checkpoint(model, model_name_or_path: str):
+    """Fail on missing or incompatible weights rather than infer with garbage.
+
+    Each Q/K/V or gate/up tensor is loaded separately. Concatenating full weights
+    then copying them would bypass per-rank slicing and break tensor parallelism.
     """
-    Load weights from a Hugging Face model checkpoint into the custom model.
-    Handles QKV and gate_up weight merging for optimized layers.
+    path = Path(model_name_or_path).expanduser()
+    if not path.is_dir():
+        from huggingface_hub import snapshot_download
 
-    Args:
-        model: The target model to load weights into
-        model_name_or_path: Path to local checkpoint or Hugging Face model name
-    """
-    from huggingface_hub import snapshot_download
-
-    # Try to resolve the path - could be local or from HF cache
-    checkpoint_path = None
-
-    # First, try local paths
-    if model_name_or_path.startswith('~'):
-        checkpoint_path = os.path.expanduser(model_name_or_path)
-    elif os.path.isdir(model_name_or_path):
-        checkpoint_path = model_name_or_path
-
-    # If not a local path, try to download from HuggingFace
-    if checkpoint_path is None or not os.path.exists(checkpoint_path):
-        try:
-            checkpoint_path = snapshot_download(
-                repo_id=model_name_or_path,
-                allow_patterns=["*.safetensors", "*.json"],
-                ignore_patterns=["*.msgpack", "*.h5", "*.bin"]  # Skip non-safetensors weights
+        path = Path(
+            snapshot_download(
+                repo_id=model_name_or_path, allow_patterns=["*.safetensors", "*.json"]
             )
-        except Exception as e:
-            raise ValueError(
-                f"Could not find or download model '{model_name_or_path}'. "
-                f"Error: {e}\n"
-                f"Please ensure the model name is correct or provide a valid local path."
-            )
-
-    if not os.path.exists(checkpoint_path):
-        raise ValueError(f"Checkpoint path not found: {checkpoint_path}")
-
-    # Load all safetensors files in the checkpoint directory
-    safetensor_files = [f for f in os.listdir(checkpoint_path) if f.endswith('.safetensors')]
-
-    if not safetensor_files:
-        raise ValueError(f"No .safetensors files found in {checkpoint_path}")
-
-    # Collect all weights from HF model
-    hf_weights = {}
-    for file in sorted(safetensor_files):
-        file_path = os.path.join(checkpoint_path, file)
-        with safe_open(file_path, framework='pt', device='cpu') as f:
-            for weight_name in f.keys():
-                hf_weights[weight_name] = f.get_tensor(weight_name)
-
-    # Now map and load weights into custom model
-    loaded_params = set()
-    skipped_params = []
-
-    # Process each HF weight
-    for hf_name, hf_weight in hf_weights.items():
-        try:
-            # 1. Handle QKV merge (q_proj + k_proj + v_proj → qkv_projection)
-            if '.self_attn.q_proj.weight' in hf_name:
-                layer_match = re.search(r'layers\.(\d+)', hf_name)
-                if layer_match:
-                    layer_idx = layer_match.group(1)
-                    k_name = hf_name.replace('q_proj', 'k_proj')
-                    v_name = hf_name.replace('q_proj', 'v_proj')
-
-                    if k_name in hf_weights and v_name in hf_weights:
-                        q_weight = hf_weight
-                        k_weight = hf_weights[k_name]
-                        v_weight = hf_weights[v_name]
-
-                        # Concatenate q, k, v along output dimension
-                        qkv_weight = torch.cat([q_weight, k_weight, v_weight], dim=0)
-
-                        custom_name = f"model.layers.{layer_idx}.self_attn.qkv_projection.weight"
-                        try:
-                            param = model.get_parameter(custom_name)
-                            param.data.copy_(qkv_weight)
-                            loaded_params.add(custom_name)
-                            loaded_params.add(hf_name)
-                            loaded_params.add(k_name)
-                            loaded_params.add(v_name)
-                        except AttributeError:
-                            skipped_params.append((custom_name, "Parameter not found"))
-
-            # 2. Handle gate_up merge (gate_proj + up_proj → gate_up)
-            elif '.mlp.gate_proj.weight' in hf_name:
-                layer_match = re.search(r'layers\.(\d+)', hf_name)
-                if layer_match:
-                    layer_idx = layer_match.group(1)
-                    up_name = hf_name.replace('gate_proj', 'up_proj')
-
-                    if up_name in hf_weights:
-                        gate_weight = hf_weight
-                        up_weight = hf_weights[up_name]
-
-                        # Concatenate gate and up along output dimension
-                        gate_up_weight = torch.cat([gate_weight, up_weight], dim=0)
-
-                        custom_name = f"model.layers.{layer_idx}.mlp.gate_up.weight"
-                        try:
-                            param = model.get_parameter(custom_name)
-                            param.data.copy_(gate_up_weight)
-                            loaded_params.add(custom_name)
-                            loaded_params.add(hf_name)
-                            loaded_params.add(up_name)
-                        except AttributeError:
-                            skipped_params.append((custom_name, "Parameter not found"))
-
-            # 3. Handle gate_up merge for bias (if present)
-            elif '.mlp.gate_proj.bias' in hf_name:
-                layer_match = re.search(r'layers\.(\d+)', hf_name)
-                if layer_match:
-                    layer_idx = layer_match.group(1)
-                    up_bias_name = hf_name.replace('gate_proj', 'up_proj')
-
-                    if up_bias_name in hf_weights:
-                        gate_bias = hf_weight
-                        up_bias = hf_weights[up_bias_name]
-                        gate_up_bias = torch.cat([gate_bias, up_bias], dim=0)
-
-                        custom_name = f"model.layers.{layer_idx}.mlp.gate_up.bias"
-                        try:
-                            param = model.get_parameter(custom_name)
-                            param.data.copy_(gate_up_bias)
-                            loaded_params.add(custom_name)
-                            loaded_params.add(hf_name)
-                            loaded_params.add(up_bias_name)
-                        except AttributeError:
-                            skipped_params.append((custom_name, "Parameter not found"))
-
-            # 4. Skip k_proj, v_proj, up_proj (already merged)
-            elif any(x in hf_name for x in ['.k_proj.', '.v_proj.', '.up_proj.']):
-                if hf_name not in loaded_params:
-                    skipped_params.append((hf_name, "Merged into qkv_projection or gate_up"))
-
-            # 5. All other parameters: load directly (names match HF)
-            else:
-                try:
-                    param = model.get_parameter(hf_name)
-                    if param.shape != hf_weight.shape:
-                        # Handle vocab size mismatch for embeddings/lm_head
-                        if len(param.shape) > 0 and len(hf_weight.shape) > 0:
-                            min_size = min(param.shape[0], hf_weight.shape[0])
-                            param.data[:min_size].copy_(hf_weight[:min_size])
+        )
+    files = sorted(path.glob("*.safetensors"))
+    if not files:
+        raise ValueError(f"No safetensors checkpoint found in {path}")
+    params = dict(model.named_parameters(remove_duplicate=False))
+    loaded = set()
+    pieces = {}
+    with torch.no_grad():
+        for file in files:
+            with safe_open(file, framework="pt", device="cpu") as checkpoint:
+                for name in checkpoint.keys():
+                    target = name
+                    selector = None
+                    for source, (packed, shard) in PACKED_PROJECTIONS.items():
+                        if f".{source}." in name:
+                            target = name.replace(f".{source}.", f".{packed}.")
+                            selector = shard
+                            break
+                    # RoPE tables are derived buffers, not learned parameters.
+                    if target not in params:
+                        if name.endswith(".rotary_emb.inv_freq"):
+                            continue
+                        raise ValueError(f"Unexpected checkpoint parameter: {name}")
+                    param = params[target]
+                    loader = getattr(param, "weight_loader", default_weight_loader)
+                    weight = checkpoint.get_tensor(name)
+                    try:
+                        if selector is None:
+                            loader(param, weight)
+                            loaded.add(id(param))
                         else:
-                            param.data.copy_(hf_weight)
-                    else:
-                        param.data.copy_(hf_weight)
-                    loaded_params.add(hf_name)
-                except AttributeError:
-                    skipped_params.append((hf_name, "Parameter not found"))
-
-        except Exception as e:
-            skipped_params.append((hf_name, f"Error: {str(e)}"))
-
-    # Check for model parameters that weren't loaded
-    unloaded_params = []
-    for name, param in model.named_parameters():
-        if name not in loaded_params:
-            unloaded_params.append(name)
-
-    print(f"\n{'='*80}")
-    print(f"Weight Loading Summary:")
-    print(f"{'='*80}")
-    print(f"Successfully loaded: {len([p for p in loaded_params if not any(x in p for x in ['.k_proj.', '.v_proj.', '.up_proj.'])])} parameter groups")
-
-    if unloaded_params:
-        print(f"\n⚠️  WARNING: {len(unloaded_params)} model parameters NOT loaded from checkpoint:")
-        for name in unloaded_params[:15]:
-            param = dict(model.named_parameters())[name]
-            print(f"  - {name} (shape: {param.shape}, mean: {param.data.mean():.6f})")
-        if len(unloaded_params) > 15:
-            print(f"  ... and {len(unloaded_params) - 15} more")
-
-    if skipped_params:
-        # Group skipped by reason
-        merged_skips = [s for s in skipped_params if "Merged" in s[1]]
-        not_found_skips = [s for s in skipped_params if "not found" in s[1]]
-        no_mapping_skips = [s for s in skipped_params if "No mapping" in s[1]]
-
-        if merged_skips:
-            print(f"Skipped (merged into other weights): {len(merged_skips)}")
-        if not_found_skips:
-            print(f"Skipped (not found in model): {len(not_found_skips)}")
-            for name, reason in not_found_skips[:5]:
-                print(f"  - {name}")
-            if len(not_found_skips) > 5:
-                print(f"  ... and {len(not_found_skips) - 5} more")
-        if no_mapping_skips:
-            print(f"Skipped (no mapping rule): {len(no_mapping_skips)}")
-            for name, reason in no_mapping_skips[:5]:
-                print(f"  - {name}")
-            if len(no_mapping_skips) > 5:
-                print(f"  ... and {len(no_mapping_skips) - 5} more")
-
-    print(f"{'='*80}")
-    return loaded_params
+                            loader(param, weight, selector)
+                            pieces.setdefault(target, set()).add(selector)
+                    except Exception as exc:
+                        raise ValueError(f"Cannot load {name} into {target}: {exc}") from exc
+    for target, seen in pieces.items():
+        expected = {"q", "k", "v"} if ".qkv_projection." in target else {0, 1}
+        if seen != expected:
+            raise ValueError(
+                f"Incomplete packed parameter {target}: got {seen}, expected {expected}"
+            )
+        loaded.add(id(params[target]))
+    # Compare identities so tied embeddings only require one checkpoint tensor.
+    missing = [name for name, param in model.named_parameters() if id(param) not in loaded]
+    if missing:
+        raise ValueError(f"Checkpoint did not initialize parameters: {missing}")
+    return {name for name, param in params.items() if id(param) in loaded}

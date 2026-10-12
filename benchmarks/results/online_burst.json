@@ -1,0 +1,403 @@
+{
+  "summary": {
+    "seconds": 0.6082106140092947,
+    "outcomes": {
+      "completed": 4,
+      "rejected": 20
+    },
+    "finish_reasons": {
+      "max_tokens": 4
+    },
+    "attempted_requests_per_second_including_drain": 39.46001507897597,
+    "completed_requests_per_second": 6.576669179829328,
+    "generated_tokens_per_second": 105.22670687726925,
+    "completed_tokens_per_second": 105.22670687726925,
+    "completed_ttft_ms": {
+      "count": 4,
+      "mean": 150.46740349498577,
+      "p50": 158.57079200213775,
+      "p95": 246.82756594556847,
+      "p99": 257.68047238176223
+    },
+    "completed_e2e_ms": {
+      "count": 4,
+      "mean": 503.3106284972746,
+      "p50": 512.5669215049129,
+      "p95": 594.6426199312555,
+      "p99": 604.5696015661815
+    },
+    "completed_itl_ms": {
+      "count": 60,
+      "mean": 23.51555131705633,
+      "p50": 23.65369099425152,
+      "p95": 25.015805033035576,
+      "p99": 25.415374284493737
+    },
+    "completed_tpot_ms": {
+      "count": 4,
+      "mean": 23.515551317056328,
+      "p50": 23.592261867209647,
+      "p95": 23.750808898864005,
+      "p99": 23.76964865908182
+    },
+    "submission_lag_ms": {
+      "count": 24,
+      "mean": 1.2182116576392825,
+      "p50": 1.3717320107389241,
+      "p95": 1.3994107925100252,
+      "p99": 1.4015756198205054
+    },
+    "arrival_window_seconds": 0.0014047300210222602,
+    "actual_arrival_requests_per_second": 17085.133542269246
+  },
+  "manager_stats": {
+    "accepted": 6,
+    "completed": 6,
+    "cancelled": 0,
+    "failed": 0,
+    "rejected": 20,
+    "engine_waiting": 0,
+    "running": 0,
+    "steps": 61,
+    "generated_tokens": 96,
+    "used_kv_blocks": 0,
+    "free_kv_blocks": 64,
+    "waiting": 0,
+    "unfinished": 0,
+    "closed": false,
+    "error": null
+  },
+  "workload_counters": {
+    "accepted": 4,
+    "completed": 4,
+    "cancelled": 0,
+    "failed": 0,
+    "rejected": 20,
+    "steps": 26,
+    "generated_tokens": 64
+  },
+  "requests": [
+    {
+      "request_id": "load-0",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 0.028121983632445335,
+      "outcome": "completed",
+      "finish_reason": "max_tokens",
+      "generated_tokens": 16,
+      "ttft_ms": 24.334330984856933,
+      "e2e_ms": 381.05732400435954,
+      "admission_ms": 0.19408896332606673,
+      "itl_ms": [
+        25.64311900641769,
+        24.260727979708463,
+        23.328696028329432,
+        25.25711100315675,
+        24.85092094866559,
+        23.003452050033957,
+        21.94179897196591,
+        22.6926039904356,
+        22.02824701089412,
+        24.019311007577926,
+        24.10059899557382,
+        24.577126023359597,
+        22.984239971265197,
+        23.550968035124242,
+        24.376457964535803
+      ],
+      "tpot_ms": 23.774358599136274,
+      "lifecycle": {
+        "state": "completed",
+        "submitted_ms": 0.05464401328936219,
+        "admitted_ms": 0.24873297661542892,
+        "first_token_ms": 24.388974998146296,
+        "finished_ms": 381.1119680176489
+      }
+    },
+    {
+      "request_id": "load-1",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 0.5215510027483106,
+      "outcome": "completed",
+      "finish_reason": "max_tokens",
+      "generated_tokens": 16,
+      "ttft_ms": 147.18877198174596,
+      "e2e_ms": 500.80734299262986,
+      "admission_ms": 23.940753017086536,
+      "itl_ms": [
+        23.003452050033957,
+        21.94179897196591,
+        22.6926039904356,
+        22.02824701089412,
+        24.019311007577926,
+        24.10059899557382,
+        24.577126023359597,
+        22.984239971265197,
+        23.550968035124242,
+        24.376457964535803,
+        24.883834004867822,
+        22.973580984398723,
+        24.42110300762579,
+        22.938320005778223,
+        25.015805033035576
+      ],
+      "tpot_ms": 23.567163137098152,
+      "lifecycle": {
+        "state": "completed",
+        "submitted_ms": 0.5407779826782644,
+        "admitted_ms": 24.4815309997648,
+        "first_token_ms": 147.72954996442422,
+        "finished_ms": 501.3481209753081
+      }
+    },
+    {
+      "request_id": "load-2",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 0.7622009725309908,
+      "outcome": "completed",
+      "finish_reason": "max_tokens",
+      "generated_tokens": 16,
+      "ttft_ms": 169.95281202252954,
+      "e2e_ms": 524.3265000171959,
+      "admission_ms": 23.715329996775836,
+      "itl_ms": [
+        21.94179897196591,
+        22.6926039904356,
+        22.02824701089412,
+        24.019311007577926,
+        24.10059899557382,
+        24.577126023359597,
+        22.984239971265197,
+        23.550968035124242,
+        24.376457964535803,
+        24.883834004867822,
+        22.973580984398723,
+        24.42110300762579,
+        22.938320005778223,
+        25.015805033035576,
+        23.756413953378797
+      ],
+      "tpot_ms": 23.61736059732114,
+      "lifecycle": {
+        "state": "completed",
+        "submitted_ms": 0.780189991928637,
+        "admitted_ms": 24.495519988704473,
+        "first_token_ms": 170.73300201445818,
+        "finished_ms": 525.1066900091246
+      }
+    },
+    {
+      "request_id": "load-3",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.0050740092992783,
+      "outcome": "completed",
+      "finish_reason": "max_tokens",
+      "generated_tokens": 16,
+      "ttft_ms": 260.39369899081066,
+      "e2e_ms": 607.051346974913,
+      "admission_ms": 23.48825300578028,
+      "itl_ms": [
+        24.10059899557382,
+        24.577126023359597,
+        22.984239971265197,
+        23.550968035124242,
+        24.376457964535803,
+        24.883834004867822,
+        22.973580984398723,
+        24.42110300762579,
+        22.938320005778223,
+        25.015805033035576,
+        23.756413953378797,
+        20.840248034801334,
+        21.206186967901886,
+        20.707414019852877,
+        20.21754701854661
+      ],
+      "tpot_ms": 23.10332293466975,
+      "lifecycle": {
+        "state": "completed",
+        "submitted_ms": 1.021264004521072,
+        "admitted_ms": 24.50951701030135,
+        "first_token_ms": 261.41496299533173,
+        "finished_ms": 608.0726109794341
+      }
+    },
+    {
+      "request_id": "load-4",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.192997966427356,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-5",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.2059899745509028,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-6",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.2143969652242959,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-7",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.2215719907544553,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-8",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3456540182232857,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-9",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3536149635910988,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-10",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.357816974632442,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-11",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3697120011784136,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-12",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3737520202994347,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-13",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.376795000396669,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-14",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.379153982270509,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-15",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3814530102536082,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-16",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3842320186086,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-17",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.387003983836621,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-18",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3896370073780417,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-19",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3923830119892955,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-20",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3948059640824795,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-21",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3972619781270623,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-22",
+      "kind": "short",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.3997899950481951,
+      "outcome": "rejected"
+    },
+    {
+      "request_id": "load-23",
+      "kind": "long",
+      "scheduled_arrival_ms": 0.0,
+      "submission_lag_ms": 1.4021089882589877,
+      "outcome": "rejected"
+    }
+  ],
+  "peak_allocated_mib": 1258.53857421875,
+  "config": {
+    "model_name_or_path": "/home/jyp/huggingface/Qwen3-0.6B",
+    "max_model_length": 144,
+    "max_num_batched_tokens": 32,
+    "max_num_sequences": 4,
+    "block_size": 16,
+    "max_cached_blocks": 64,
+    "enable_chunked_prefill": true,
+    "enable_prefix_caching": false,
+    "enforce_eager": true
+  },
+  "arguments": {
+    "model": "/home/jyp/huggingface/Qwen3-0.6B",
+    "requests": 24,
+    "rate": 20.0,
+    "arrivals": "burst",
+    "short_len": 32,
+    "long_len": 128,
+    "max_tokens": 16,
+    "token_budget": 32,
+    "max_sequences": 4,
+    "capacity": 4,
+    "kv_blocks": 64,
+    "cancel_every": 0,
+    "timeout_every": 0,
+    "request_timeout": 0.05,
+    "seed": 42,
+    "no_chunked": false,
+    "output": "benchmarks/results/online_burst.json"
+  },
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.9.1+cu128",
+  "measurement": "in-process open-loop; no HTTP; latency uses worker timestamps; throughput includes drain"
+}

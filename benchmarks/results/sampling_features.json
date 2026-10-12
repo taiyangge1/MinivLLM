@@ -1,0 +1,1816 @@
+{
+  "method": "Fixed-length paired sampling ablation; shuffled trials; independent processes per engine config.",
+  "legacy_scope": "Original sampler math on current engine; not previous whole-engine performance.",
+  "results": [
+    {
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.9.1+cu128",
+      "config": {
+        "model_name_or_path": "/home/jyp/huggingface/Qwen3-0.6B",
+        "dtype": "bfloat16",
+        "max_model_length": 97,
+        "max_num_batched_tokens": 64,
+        "max_num_sequences": 1,
+        "block_size": 16,
+        "max_cached_blocks": 6,
+        "enable_chunked_prefill": true,
+        "enable_prefix_caching": false,
+        "enforce_eager": true
+      },
+      "batch": 1,
+      "execution": "eager",
+      "warmup": 2,
+      "repeats": 7,
+      "prompt_tokens": 32,
+      "completion_tokens_per_request": 64,
+      "memory_profile": {
+        "warmup_cases": [
+          {
+            "name": "prefill_tokens",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 1,
+            "max_context": 64,
+            "peak_allocated_bytes": 1237911552
+          },
+          {
+            "name": "decode",
+            "query_tokens": 1,
+            "requests": 1,
+            "logit_rows": 1,
+            "max_context": 97,
+            "peak_allocated_bytes": 1236362240
+          },
+          {
+            "name": "partial_prefill",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 0,
+            "max_context": 96,
+            "peak_allocated_bytes": 1204619264
+          },
+          {
+            "name": "prefill_tokens_filtered_sampling",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 1,
+            "max_context": 64,
+            "peak_allocated_bytes": 1210418688
+          }
+        ],
+        "temporary_kv_bytes": 1835008,
+        "activation_reserve_bytes": 35393024,
+        "graph_reserve_bytes": 0,
+        "gpu_total_bytes": 8585216000,
+        "budget_bytes": 6868172800,
+        "kv_blocks": 6,
+        "kv_bytes": 11010048,
+        "allocated_after_init_bytes": 1211693568,
+        "post_init_peak_bytes": 1211693568
+      },
+      "results": [
+        {
+          "case": "legacy_sampler",
+          "median_seconds": 1.5936849110294133,
+          "tokens_per_second": 40.1585028239116,
+          "min_seconds": 1.5339577900012955,
+          "max_seconds": 1.79233851400204,
+          "trials": [
+            {
+              "seconds": 1.79233851400204,
+              "tokens": 64,
+              "tokens_per_second": 35.707540456237254,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.7769731970038265,
+              "tokens": 64,
+              "tokens_per_second": 36.01630013773482,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.5703313570120372,
+              "tokens": 64,
+              "tokens_per_second": 40.755729492517176,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.5936849110294133,
+              "tokens": 64,
+              "tokens_per_second": 40.1585028239116,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.6354122270131484,
+              "tokens": 64,
+              "tokens_per_second": 39.13386419819488,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.5339577900012955,
+              "tokens": 64,
+              "tokens_per_second": 41.72213891227473,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.5501046039862558,
+              "tokens": 64,
+              "tokens_per_second": 41.28753623169515,
+              "peak_allocated_bytes": 1212614656
+            }
+          ],
+          "tps_change_vs_default_pct": -4.727101732837946,
+          "time_change_vs_default_pct": 4.961643677074146
+        },
+        {
+          "case": "default",
+          "median_seconds": 1.5183498039841652,
+          "tokens_per_second": 42.15102464008186,
+          "min_seconds": 1.4835887919762172,
+          "max_seconds": 1.718093954026699,
+          "trials": [
+            {
+              "seconds": 1.7010742790298536,
+              "tokens": 64,
+              "tokens_per_second": 37.62328358553519,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.718093954026699,
+              "tokens": 64,
+              "tokens_per_second": 37.25058216403306,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.6002663359977305,
+              "tokens": 64,
+              "tokens_per_second": 39.99334270822952,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.4987720540375449,
+              "tokens": 64,
+              "tokens_per_second": 42.70162352413116,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.4914700799854472,
+              "tokens": 64,
+              "tokens_per_second": 42.91068312991198,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.5183498039841652,
+              "tokens": 64,
+              "tokens_per_second": 42.15102464008186,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.4835887919762172,
+              "tokens": 64,
+              "tokens_per_second": 43.13863810924905,
+              "peak_allocated_bytes": 1213218816
+            }
+          ],
+          "tps_change_vs_default_pct": 0.0,
+          "time_change_vs_default_pct": 0.0
+        },
+        {
+          "case": "greedy",
+          "median_seconds": 1.5539722540415823,
+          "tokens_per_second": 41.184776519367276,
+          "min_seconds": 1.4517436060123146,
+          "max_seconds": 1.791473655961454,
+          "trials": [
+            {
+              "seconds": 1.5539722540415823,
+              "tokens": 64,
+              "tokens_per_second": 41.184776519367276,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.791473655961454,
+              "tokens": 64,
+              "tokens_per_second": 35.72477875241334,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.5974304760457017,
+              "tokens": 64,
+              "tokens_per_second": 40.064341428132984,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.7058072030195035,
+              "tokens": 64,
+              "tokens_per_second": 37.518894214253265,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.474437213037163,
+              "tokens": 64,
+              "tokens_per_second": 43.406392238410554,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.4517436060123146,
+              "tokens": 64,
+              "tokens_per_second": 44.08491949607878,
+              "peak_allocated_bytes": 1212614656
+            },
+            {
+              "seconds": 1.4673994129989296,
+              "tokens": 64,
+              "tokens_per_second": 43.61457380523478,
+              "peak_allocated_bytes": 1212614656
+            }
+          ],
+          "tps_change_vs_default_pct": -2.29234788232352,
+          "time_change_vs_default_pct": 2.3461293282972973
+        },
+        {
+          "case": "seed",
+          "median_seconds": 1.5297153790015727,
+          "tokens_per_second": 41.83784832036666,
+          "min_seconds": 1.419950766954571,
+          "max_seconds": 1.7695628980291076,
+          "trials": [
+            {
+              "seconds": 1.6609452519915067,
+              "tokens": 64,
+              "tokens_per_second": 38.53227547582482,
+              "peak_allocated_bytes": 1213826560
+            },
+            {
+              "seconds": 1.568925587052945,
+              "tokens": 64,
+              "tokens_per_second": 40.7922469543103,
+              "peak_allocated_bytes": 1213826560
+            },
+            {
+              "seconds": 1.7695628980291076,
+              "tokens": 64,
+              "tokens_per_second": 36.16712357118332,
+              "peak_allocated_bytes": 1213826560
+            },
+            {
+              "seconds": 1.5297153790015727,
+              "tokens": 64,
+              "tokens_per_second": 41.83784832036666,
+              "peak_allocated_bytes": 1213826560
+            },
+            {
+              "seconds": 1.419950766954571,
+              "tokens": 64,
+              "tokens_per_second": 45.07198523316659,
+              "peak_allocated_bytes": 1213826560
+            },
+            {
+              "seconds": 1.488590983033646,
+              "tokens": 64,
+              "tokens_per_second": 42.99367706068755,
+              "peak_allocated_bytes": 1213826560
+            },
+            {
+              "seconds": 1.4254539089743048,
+              "tokens": 64,
+              "tokens_per_second": 44.89797923108692,
+              "peak_allocated_bytes": 1213826560
+            }
+          ],
+          "tps_change_vs_default_pct": -0.7429862557063349,
+          "time_change_vs_default_pct": 0.7485478634491338
+        },
+        {
+          "case": "top_k_top_p",
+          "median_seconds": 1.5983202989446,
+          "tokens_per_second": 40.04203665702073,
+          "min_seconds": 1.464382486010436,
+          "max_seconds": 1.785916903987527,
+          "trials": [
+            {
+              "seconds": 1.5983202989446,
+              "tokens": 64,
+              "tokens_per_second": 40.04203665702073,
+              "peak_allocated_bytes": 1218068480
+            },
+            {
+              "seconds": 1.785916903987527,
+              "tokens": 64,
+              "tokens_per_second": 35.835933831581556,
+              "peak_allocated_bytes": 1218068480
+            },
+            {
+              "seconds": 1.6098262750310823,
+              "tokens": 64,
+              "tokens_per_second": 39.75584259783827,
+              "peak_allocated_bytes": 1218068480
+            },
+            {
+              "seconds": 1.66690893197665,
+              "tokens": 64,
+              "tokens_per_second": 38.39441901850491,
+              "peak_allocated_bytes": 1218068480
+            },
+            {
+              "seconds": 1.464382486010436,
+              "tokens": 64,
+              "tokens_per_second": 43.70442873457304,
+              "peak_allocated_bytes": 1218068480
+            },
+            {
+              "seconds": 1.5204588829656132,
+              "tokens": 64,
+              "tokens_per_second": 42.09255555478736,
+              "peak_allocated_bytes": 1218068480
+            },
+            {
+              "seconds": 1.5889995050383732,
+              "tokens": 64,
+              "tokens_per_second": 40.27691625898552,
+              "peak_allocated_bytes": 1218068480
+            }
+          ],
+          "tps_change_vs_default_pct": -5.0034085791966,
+          "time_change_vs_default_pct": 5.266934849307536
+        },
+        {
+          "case": "top_k_top_p_seed",
+          "median_seconds": 1.5866857829969376,
+          "tokens_per_second": 40.33564848555999,
+          "min_seconds": 1.4877378779929131,
+          "max_seconds": 1.8227787479991093,
+          "trials": [
+            {
+              "seconds": 1.6967089870013297,
+              "tokens": 64,
+              "tokens_per_second": 37.720080750624234,
+              "peak_allocated_bytes": 1218676224
+            },
+            {
+              "seconds": 1.5866857829969376,
+              "tokens": 64,
+              "tokens_per_second": 40.33564848555999,
+              "peak_allocated_bytes": 1218676224
+            },
+            {
+              "seconds": 1.605704360990785,
+              "tokens": 64,
+              "tokens_per_second": 39.85789760233907,
+              "peak_allocated_bytes": 1218676224
+            },
+            {
+              "seconds": 1.8227787479991093,
+              "tokens": 64,
+              "tokens_per_second": 35.1112278822944,
+              "peak_allocated_bytes": 1218676224
+            },
+            {
+              "seconds": 1.5373220129986294,
+              "tokens": 64,
+              "tokens_per_second": 41.63083560819152,
+              "peak_allocated_bytes": 1218676224
+            },
+            {
+              "seconds": 1.5477914140210487,
+              "tokens": 64,
+              "tokens_per_second": 41.349240873311665,
+              "peak_allocated_bytes": 1218676224
+            },
+            {
+              "seconds": 1.4877378779929131,
+              "tokens": 64,
+              "tokens_per_second": 43.01833067955595,
+              "peak_allocated_bytes": 1218676224
+            }
+          ],
+          "tps_change_vs_default_pct": -4.306837544337183,
+          "time_change_vs_default_pct": 4.500674273705441
+        },
+        {
+          "case": "stop_no_match",
+          "median_seconds": 1.5309003969887272,
+          "tokens_per_second": 41.80546306336301,
+          "min_seconds": 1.4656821879907511,
+          "max_seconds": 1.8316128489677794,
+          "trials": [
+            {
+              "seconds": 1.5332075610058382,
+              "tokens": 64,
+              "tokens_per_second": 41.742554385796105,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.8316128489677794,
+              "tokens": 64,
+              "tokens_per_second": 34.94188197908075,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.6338882760028355,
+              "tokens": 64,
+              "tokens_per_second": 39.170364914160714,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.5309003969887272,
+              "tokens": 64,
+              "tokens_per_second": 41.80546306336301,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.5112687189830467,
+              "tokens": 64,
+              "tokens_per_second": 42.34852425389078,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.4765927519765683,
+              "tokens": 64,
+              "tokens_per_second": 43.343027327155404,
+              "peak_allocated_bytes": 1213218816
+            },
+            {
+              "seconds": 1.4656821879907511,
+              "tokens": 64,
+              "tokens_per_second": 43.665673584895785,
+              "peak_allocated_bytes": 1213218816
+            }
+          ],
+          "tps_change_vs_default_pct": -0.819817737930506,
+          "time_change_vs_default_pct": 0.8265943046608326
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.9.1+cu128",
+      "config": {
+        "model_name_or_path": "/home/jyp/huggingface/Qwen3-0.6B",
+        "dtype": "bfloat16",
+        "max_model_length": 97,
+        "max_num_batched_tokens": 64,
+        "max_num_sequences": 8,
+        "block_size": 16,
+        "max_cached_blocks": 48,
+        "enable_chunked_prefill": true,
+        "enable_prefix_caching": false,
+        "enforce_eager": true
+      },
+      "batch": 8,
+      "execution": "eager",
+      "warmup": 2,
+      "repeats": 7,
+      "prompt_tokens": 32,
+      "completion_tokens_per_request": 64,
+      "memory_profile": {
+        "warmup_cases": [
+          {
+            "name": "prefill_tokens",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 1,
+            "max_context": 64,
+            "peak_allocated_bytes": 1204619264
+          },
+          {
+            "name": "prefill_requests",
+            "query_tokens": 64,
+            "requests": 8,
+            "logit_rows": 8,
+            "max_context": 8,
+            "peak_allocated_bytes": 1238771712
+          },
+          {
+            "name": "decode",
+            "query_tokens": 8,
+            "requests": 8,
+            "logit_rows": 8,
+            "max_context": 97,
+            "peak_allocated_bytes": 1205230592
+          },
+          {
+            "name": "partial_prefill",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 0,
+            "max_context": 96,
+            "peak_allocated_bytes": 1204619264
+          },
+          {
+            "name": "mixed_requests",
+            "query_tokens": 64,
+            "requests": 8,
+            "logit_rows": 7,
+            "max_context": 97,
+            "peak_allocated_bytes": 1205057536
+          },
+          {
+            "name": "mixed_tokens",
+            "query_tokens": 64,
+            "requests": 2,
+            "logit_rows": 1,
+            "max_context": 97,
+            "peak_allocated_bytes": 1204619776
+          },
+          {
+            "name": "prefill_requests_filtered_sampling",
+            "query_tokens": 64,
+            "requests": 8,
+            "logit_rows": 8,
+            "max_context": 8,
+            "peak_allocated_bytes": 1269133824
+          }
+        ],
+        "temporary_kv_bytes": 1835008,
+        "activation_reserve_bytes": 66615296,
+        "graph_reserve_bytes": 0,
+        "gpu_total_bytes": 8585216000,
+        "budget_bytes": 6868172800,
+        "kv_blocks": 48,
+        "kv_bytes": 88080384,
+        "allocated_after_init_bytes": 1288763904,
+        "post_init_peak_bytes": 1288763904
+      },
+      "results": [
+        {
+          "case": "legacy_sampler",
+          "median_seconds": 1.66969336301554,
+          "tokens_per_second": 306.64313061369864,
+          "min_seconds": 1.5994383950019255,
+          "max_seconds": 1.7459047810407355,
+          "trials": [
+            {
+              "seconds": 1.7459047810407355,
+              "tokens": 512,
+              "tokens_per_second": 293.25768825422216,
+              "peak_allocated_bytes": 1293634048
+            },
+            {
+              "seconds": 1.6924038220313378,
+              "tokens": 512,
+              "tokens_per_second": 302.52826975152,
+              "peak_allocated_bytes": 1293634048
+            },
+            {
+              "seconds": 1.6313227150239982,
+              "tokens": 512,
+              "tokens_per_second": 313.85574128566464,
+              "peak_allocated_bytes": 1293634048
+            },
+            {
+              "seconds": 1.6271357260411605,
+              "tokens": 512,
+              "tokens_per_second": 314.6633632374982,
+              "peak_allocated_bytes": 1293634048
+            },
+            {
+              "seconds": 1.5994383950019255,
+              "tokens": 512,
+              "tokens_per_second": 320.1123604384798,
+              "peak_allocated_bytes": 1293634048
+            },
+            {
+              "seconds": 1.66969336301554,
+              "tokens": 512,
+              "tokens_per_second": 306.64313061369864,
+              "peak_allocated_bytes": 1293634048
+            },
+            {
+              "seconds": 1.6985396289965138,
+              "tokens": 512,
+              "tokens_per_second": 301.43541620073137,
+              "peak_allocated_bytes": 1293634048
+            }
+          ],
+          "tps_change_vs_default_pct": -1.4219681028354247,
+          "time_change_vs_default_pct": 1.4424797041178605
+        },
+        {
+          "case": "default",
+          "median_seconds": 1.645950855978299,
+          "tokens_per_second": 311.06639553687285,
+          "min_seconds": 1.6286153930122964,
+          "max_seconds": 1.740582802973222,
+          "trials": [
+            {
+              "seconds": 1.6908631160040386,
+              "tokens": 512,
+              "tokens_per_second": 302.8039320001212,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.740582802973222,
+              "tokens": 512,
+              "tokens_per_second": 294.1543482593381,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.6286153930122964,
+              "tokens": 512,
+              "tokens_per_second": 314.37747806927075,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.6326608209637925,
+              "tokens": 512,
+              "tokens_per_second": 313.5985095163588,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.645950855978299,
+              "tokens": 512,
+              "tokens_per_second": 311.06639553687285,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.6286540359724313,
+              "tokens": 512,
+              "tokens_per_second": 314.370018856888,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.6600045189843513,
+              "tokens": 512,
+              "tokens_per_second": 308.43289529914017,
+              "peak_allocated_bytes": 1291250176
+            }
+          ],
+          "tps_change_vs_default_pct": 0.0,
+          "time_change_vs_default_pct": 0.0
+        },
+        {
+          "case": "greedy",
+          "median_seconds": 1.654477332951501,
+          "tokens_per_second": 309.4632907944522,
+          "min_seconds": 1.6132014350150712,
+          "max_seconds": 1.7878255539690144,
+          "trials": [
+            {
+              "seconds": 1.6191232230048627,
+              "tokens": 512,
+              "tokens_per_second": 316.22052770622406,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.7878255539690144,
+              "tokens": 512,
+              "tokens_per_second": 286.38140833335115,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.7731197950197384,
+              "tokens": 512,
+              "tokens_per_second": 288.756575521904,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.6298548780032434,
+              "tokens": 512,
+              "tokens_per_second": 314.1383977862237,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.6132014350150712,
+              "tokens": 512,
+              "tokens_per_second": 317.3813194600938,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.654477332951501,
+              "tokens": 512,
+              "tokens_per_second": 309.4632907944522,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.7039712080149911,
+              "tokens": 512,
+              "tokens_per_second": 300.4745605980307,
+              "peak_allocated_bytes": 1291250176
+            }
+          ],
+          "tps_change_vs_default_pct": -0.515357738869171,
+          "time_change_vs_default_pct": 0.5180274333363544
+        },
+        {
+          "case": "seed",
+          "median_seconds": 1.651997825014405,
+          "tokens_per_second": 309.9277688186639,
+          "min_seconds": 1.6100152640137821,
+          "max_seconds": 1.7683040280244313,
+          "trials": [
+            {
+              "seconds": 1.638341401994694,
+              "tokens": 512,
+              "tokens_per_second": 312.5111770822832,
+              "peak_allocated_bytes": 1296062976
+            },
+            {
+              "seconds": 1.7682622879510745,
+              "tokens": 512,
+              "tokens_per_second": 289.5498046238751,
+              "peak_allocated_bytes": 1296062976
+            },
+            {
+              "seconds": 1.7683040280244313,
+              "tokens": 512,
+              "tokens_per_second": 289.5429699224358,
+              "peak_allocated_bytes": 1296062976
+            },
+            {
+              "seconds": 1.6100152640137821,
+              "tokens": 512,
+              "tokens_per_second": 318.00940739131846,
+              "peak_allocated_bytes": 1296062976
+            },
+            {
+              "seconds": 1.651997825014405,
+              "tokens": 512,
+              "tokens_per_second": 309.9277688186639,
+              "peak_allocated_bytes": 1296062976
+            },
+            {
+              "seconds": 1.6337433970184065,
+              "tokens": 512,
+              "tokens_per_second": 313.3907080722736,
+              "peak_allocated_bytes": 1296062976
+            },
+            {
+              "seconds": 1.6854800200089812,
+              "tokens": 512,
+              "tokens_per_second": 303.771028978007,
+              "peak_allocated_bytes": 1296062976
+            }
+          ],
+          "tps_change_vs_default_pct": -0.3660397698194928,
+          "time_change_vs_default_pct": 0.36738454335636384
+        },
+        {
+          "case": "top_k_top_p",
+          "median_seconds": 1.7703130999580026,
+          "tokens_per_second": 289.21437683093814,
+          "min_seconds": 1.742564129002858,
+          "max_seconds": 1.8515207910095342,
+          "trials": [
+            {
+              "seconds": 1.8515207910095342,
+              "tokens": 512,
+              "tokens_per_second": 276.5294359567165,
+              "peak_allocated_bytes": 1350349312
+            },
+            {
+              "seconds": 1.8187888389802538,
+              "tokens": 512,
+              "tokens_per_second": 281.506015996373,
+              "peak_allocated_bytes": 1350349312
+            },
+            {
+              "seconds": 1.7488446790375747,
+              "tokens": 512,
+              "tokens_per_second": 292.7647069731568,
+              "peak_allocated_bytes": 1350349312
+            },
+            {
+              "seconds": 1.75838285300415,
+              "tokens": 512,
+              "tokens_per_second": 291.1766337605384,
+              "peak_allocated_bytes": 1350349312
+            },
+            {
+              "seconds": 1.742564129002858,
+              "tokens": 512,
+              "tokens_per_second": 293.8198895973947,
+              "peak_allocated_bytes": 1350349312
+            },
+            {
+              "seconds": 1.7703130999580026,
+              "tokens": 512,
+              "tokens_per_second": 289.21437683093814,
+              "peak_allocated_bytes": 1350349312
+            },
+            {
+              "seconds": 1.8072472459753044,
+              "tokens": 512,
+              "tokens_per_second": 283.3037931806019,
+              "peak_allocated_bytes": 1350349312
+            }
+          ],
+          "tps_change_vs_default_pct": -7.024872830837314,
+          "time_change_vs_default_pct": 7.555647456180381
+        },
+        {
+          "case": "top_k_top_p_seed",
+          "median_seconds": 1.8050187429762445,
+          "tokens_per_second": 283.6535642592706,
+          "min_seconds": 1.7606654579867609,
+          "max_seconds": 1.8583288380177692,
+          "trials": [
+            {
+              "seconds": 1.7709128789720125,
+              "tokens": 512,
+              "tokens_per_second": 289.1164246866893,
+              "peak_allocated_bytes": 1355211264
+            },
+            {
+              "seconds": 1.8050187429762445,
+              "tokens": 512,
+              "tokens_per_second": 283.6535642592706,
+              "peak_allocated_bytes": 1355211264
+            },
+            {
+              "seconds": 1.8202335050445981,
+              "tokens": 512,
+              "tokens_per_second": 281.2825929096692,
+              "peak_allocated_bytes": 1355211264
+            },
+            {
+              "seconds": 1.7606654579867609,
+              "tokens": 512,
+              "tokens_per_second": 290.7991394262078,
+              "peak_allocated_bytes": 1355211264
+            },
+            {
+              "seconds": 1.8583288380177692,
+              "tokens": 512,
+              "tokens_per_second": 275.5163615424152,
+              "peak_allocated_bytes": 1355211264
+            },
+            {
+              "seconds": 1.7961885130498558,
+              "tokens": 512,
+              "tokens_per_second": 285.04803158474976,
+              "peak_allocated_bytes": 1355211264
+            },
+            {
+              "seconds": 1.8095214539789595,
+              "tokens": 512,
+              "tokens_per_second": 282.94773674783596,
+              "peak_allocated_bytes": 1355211264
+            }
+          ],
+          "tps_change_vs_default_pct": -8.812533809796507,
+          "time_change_vs_default_pct": 9.664194190257325
+        },
+        {
+          "case": "stop_no_match",
+          "median_seconds": 1.660568975028582,
+          "tokens_per_second": 308.32805363666836,
+          "min_seconds": 1.6108345200191252,
+          "max_seconds": 1.8186549810343422,
+          "trials": [
+            {
+              "seconds": 1.621079083008226,
+              "tokens": 512,
+              "tokens_per_second": 315.8390021601444,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.8186549810343422,
+              "tokens": 512,
+              "tokens_per_second": 281.526735603696,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.8002220449852757,
+              "tokens": 512,
+              "tokens_per_second": 284.4093601821145,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.6332170230452903,
+              "tokens": 512,
+              "tokens_per_second": 313.4917116191495,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.6108345200191252,
+              "tokens": 512,
+              "tokens_per_second": 317.8476706557798,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.660568975028582,
+              "tokens": 512,
+              "tokens_per_second": 308.32805363666836,
+              "peak_allocated_bytes": 1291250176
+            },
+            {
+              "seconds": 1.687719292996917,
+              "tokens": 512,
+              "tokens_per_second": 303.367984311438,
+              "peak_allocated_bytes": 1291250176
+            }
+          ],
+          "tps_change_vs_default_pct": -0.8803078505083661,
+          "time_change_vs_default_pct": 0.8881260942383618
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.9.1+cu128",
+      "config": {
+        "model_name_or_path": "/home/jyp/huggingface/Qwen3-0.6B",
+        "dtype": "bfloat16",
+        "max_model_length": 97,
+        "max_num_batched_tokens": 64,
+        "max_num_sequences": 1,
+        "block_size": 16,
+        "max_cached_blocks": 6,
+        "enable_chunked_prefill": true,
+        "enable_prefix_caching": false,
+        "enforce_eager": false
+      },
+      "batch": 1,
+      "execution": "graph",
+      "warmup": 2,
+      "repeats": 7,
+      "prompt_tokens": 32,
+      "completion_tokens_per_request": 64,
+      "memory_profile": {
+        "warmup_cases": [
+          {
+            "name": "prefill_tokens",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 1,
+            "max_context": 64,
+            "peak_allocated_bytes": 1204619264
+          },
+          {
+            "name": "decode",
+            "query_tokens": 1,
+            "requests": 1,
+            "logit_rows": 1,
+            "max_context": 97,
+            "peak_allocated_bytes": 1204304896
+          },
+          {
+            "name": "partial_prefill",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 0,
+            "max_context": 96,
+            "peak_allocated_bytes": 1204619264
+          },
+          {
+            "name": "prefill_tokens_filtered_sampling",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 1,
+            "max_context": 64,
+            "peak_allocated_bytes": 1210418688
+          }
+        ],
+        "temporary_kv_bytes": 1835008,
+        "activation_reserve_bytes": 0,
+        "graph_reserve_bytes": 8553984,
+        "gpu_total_bytes": 8585216000,
+        "budget_bytes": 6868172800,
+        "kv_blocks": 6,
+        "kv_bytes": 11010048,
+        "measured_graph_bytes": 5632,
+        "allocated_after_init_bytes": 1220218880,
+        "post_init_peak_bytes": 1220247552
+      },
+      "results": [
+        {
+          "case": "legacy_sampler",
+          "median_seconds": 0.40961578499991447,
+          "tokens_per_second": 156.24397873244402,
+          "min_seconds": 0.40522204496664926,
+          "max_seconds": 0.4186263349838555,
+          "trials": [
+            {
+              "seconds": 0.40763796702958643,
+              "tokens": 64,
+              "tokens_per_second": 157.00205863148872,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.41038498998386785,
+              "tokens": 64,
+              "tokens_per_second": 155.95112287736407,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.41592081502312794,
+              "tokens": 64,
+              "tokens_per_second": 153.8754438063918,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.40522204496664926,
+              "tokens": 64,
+              "tokens_per_second": 157.93810034512646,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.40961578499991447,
+              "tokens": 64,
+              "tokens_per_second": 156.24397873244402,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.4078981949714944,
+              "tokens": 64,
+              "tokens_per_second": 156.9018955930231,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.4186263349838555,
+              "tokens": 64,
+              "tokens_per_second": 152.88096961809197,
+              "peak_allocated_bytes": 1221139968
+            }
+          ],
+          "tps_change_vs_default_pct": 1.1121868641989607,
+          "time_change_vs_default_pct": -1.0999533277751383
+        },
+        {
+          "case": "default",
+          "median_seconds": 0.41417147795436904,
+          "tokens_per_second": 154.52536788892823,
+          "min_seconds": 0.406665158981923,
+          "max_seconds": 0.4286249339929782,
+          "trials": [
+            {
+              "seconds": 0.4165291130193509,
+              "tokens": 64,
+              "tokens_per_second": 153.65072452216975,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.41235687502194196,
+              "tokens": 64,
+              "tokens_per_second": 155.20536670231215,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.4205063399858773,
+              "tokens": 64,
+              "tokens_per_second": 152.19746746779,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.4286249339929782,
+              "tokens": 64,
+              "tokens_per_second": 149.31469199374308,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.41417147795436904,
+              "tokens": 64,
+              "tokens_per_second": 154.52536788892823,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.4106282159918919,
+              "tokens": 64,
+              "tokens_per_second": 155.85874888164946,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.406665158981923,
+              "tokens": 64,
+              "tokens_per_second": 157.37763264554687,
+              "peak_allocated_bytes": 1221744128
+            }
+          ],
+          "tps_change_vs_default_pct": 0.0,
+          "time_change_vs_default_pct": 0.0
+        },
+        {
+          "case": "greedy",
+          "median_seconds": 0.413053284981288,
+          "tokens_per_second": 154.94368965713298,
+          "min_seconds": 0.40404043899616227,
+          "max_seconds": 0.4173969930270687,
+          "trials": [
+            {
+              "seconds": 0.4074688709806651,
+              "tokens": 64,
+              "tokens_per_second": 157.06721312469753,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.4144506430020556,
+              "tokens": 64,
+              "tokens_per_second": 154.4212829214565,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.413053284981288,
+              "tokens": 64,
+              "tokens_per_second": 154.94368965713298,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.41460373799782246,
+              "tokens": 64,
+              "tokens_per_second": 154.36426190720002,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.4045633220230229,
+              "tokens": 64,
+              "tokens_per_second": 158.19526021283235,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.40404043899616227,
+              "tokens": 64,
+              "tokens_per_second": 158.39998629594572,
+              "peak_allocated_bytes": 1221139968
+            },
+            {
+              "seconds": 0.4173969930270687,
+              "tokens": 64,
+              "tokens_per_second": 153.33124356228777,
+              "peak_allocated_bytes": 1221139968
+            }
+          ],
+          "tps_change_vs_default_pct": 0.27071397655913376,
+          "time_change_vs_default_pct": -0.2699830945877446
+        },
+        {
+          "case": "seed",
+          "median_seconds": 0.41329384298296645,
+          "tokens_per_second": 154.8535045624614,
+          "min_seconds": 0.40655013400828466,
+          "max_seconds": 0.4189620080287568,
+          "trials": [
+            {
+              "seconds": 0.4189620080287568,
+              "tokens": 64,
+              "tokens_per_second": 152.75848113561446,
+              "peak_allocated_bytes": 1222351872
+            },
+            {
+              "seconds": 0.41329384298296645,
+              "tokens": 64,
+              "tokens_per_second": 154.8535045624614,
+              "peak_allocated_bytes": 1222351872
+            },
+            {
+              "seconds": 0.4186603549751453,
+              "tokens": 64,
+              "tokens_per_second": 152.86854663800088,
+              "peak_allocated_bytes": 1222351872
+            },
+            {
+              "seconds": 0.40655013400828466,
+              "tokens": 64,
+              "tokens_per_second": 157.42215940013887,
+              "peak_allocated_bytes": 1222351872
+            },
+            {
+              "seconds": 0.41517617501085624,
+              "tokens": 64,
+              "tokens_per_second": 154.15142739904692,
+              "peak_allocated_bytes": 1222351872
+            },
+            {
+              "seconds": 0.4066415060078725,
+              "tokens": 64,
+              "tokens_per_second": 157.3867867751822,
+              "peak_allocated_bytes": 1222351872
+            },
+            {
+              "seconds": 0.4072967900428921,
+              "tokens": 64,
+              "tokens_per_second": 157.13357326793616,
+              "peak_allocated_bytes": 1222351872
+            }
+          ],
+          "tps_change_vs_default_pct": 0.21235132976291649,
+          "time_change_vs_default_pct": -0.21190135441901958
+        },
+        {
+          "case": "top_k_top_p",
+          "median_seconds": 0.42997019801987335,
+          "tokens_per_second": 148.8475254674323,
+          "min_seconds": 0.4258555619744584,
+          "max_seconds": 0.4459110779571347,
+          "trials": [
+            {
+              "seconds": 0.4459110779571347,
+              "tokens": 64,
+              "tokens_per_second": 143.5263736734352,
+              "peak_allocated_bytes": 1226593792
+            },
+            {
+              "seconds": 0.42997019801987335,
+              "tokens": 64,
+              "tokens_per_second": 148.8475254674323,
+              "peak_allocated_bytes": 1226593792
+            },
+            {
+              "seconds": 0.4443825740017928,
+              "tokens": 64,
+              "tokens_per_second": 144.0200488143844,
+              "peak_allocated_bytes": 1226593792
+            },
+            {
+              "seconds": 0.4329149670084007,
+              "tokens": 64,
+              "tokens_per_second": 147.83503661761384,
+              "peak_allocated_bytes": 1226593792
+            },
+            {
+              "seconds": 0.4272450259886682,
+              "tokens": 64,
+              "tokens_per_second": 149.79694579685398,
+              "peak_allocated_bytes": 1226593792
+            },
+            {
+              "seconds": 0.4258555619744584,
+              "tokens": 64,
+              "tokens_per_second": 150.28569711116873,
+              "peak_allocated_bytes": 1226593792
+            },
+            {
+              "seconds": 0.4262641239911318,
+              "tokens": 64,
+              "tokens_per_second": 150.1416525527996,
+              "peak_allocated_bytes": 1226593792
+            }
+          ],
+          "tps_change_vs_default_pct": -3.6743756051609178,
+          "time_change_vs_default_pct": 3.8145359848378746
+        },
+        {
+          "case": "top_k_top_p_seed",
+          "median_seconds": 0.4270661829505116,
+          "tokens_per_second": 149.85967645070207,
+          "min_seconds": 0.4198027029633522,
+          "max_seconds": 0.4332144029904157,
+          "trials": [
+            {
+              "seconds": 0.4332144029904157,
+              "tokens": 64,
+              "tokens_per_second": 147.73285365910587,
+              "peak_allocated_bytes": 1227201536
+            },
+            {
+              "seconds": 0.4328144390019588,
+              "tokens": 64,
+              "tokens_per_second": 147.86937364561987,
+              "peak_allocated_bytes": 1227201536
+            },
+            {
+              "seconds": 0.4299364709877409,
+              "tokens": 64,
+              "tokens_per_second": 148.85920204202654,
+              "peak_allocated_bytes": 1227201536
+            },
+            {
+              "seconds": 0.4222394109820016,
+              "tokens": 64,
+              "tokens_per_second": 151.57277680725088,
+              "peak_allocated_bytes": 1227201536
+            },
+            {
+              "seconds": 0.42542936699464917,
+              "tokens": 64,
+              "tokens_per_second": 150.4362532659974,
+              "peak_allocated_bytes": 1227201536
+            },
+            {
+              "seconds": 0.4270661829505116,
+              "tokens": 64,
+              "tokens_per_second": 149.85967645070207,
+              "peak_allocated_bytes": 1227201536
+            },
+            {
+              "seconds": 0.4198027029633522,
+              "tokens": 64,
+              "tokens_per_second": 152.4525677139031,
+              "peak_allocated_bytes": 1227201536
+            }
+          ],
+          "tps_change_vs_default_pct": -3.0193692478893364,
+          "time_change_vs_default_pct": 3.1133734896064524
+        },
+        {
+          "case": "stop_no_match",
+          "median_seconds": 0.41321048204554245,
+          "tokens_per_second": 154.88474465404818,
+          "min_seconds": 0.4114740919903852,
+          "max_seconds": 0.4339030830306001,
+          "trials": [
+            {
+              "seconds": 0.4184224579948932,
+              "tokens": 64,
+              "tokens_per_second": 152.9554611066816,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.4339030830306001,
+              "tokens": 64,
+              "tokens_per_second": 147.49837579625247,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.42336721502942964,
+              "tokens": 64,
+              "tokens_per_second": 151.16900347503562,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.4132097240071744,
+              "tokens": 64,
+              "tokens_per_second": 154.88502879203492,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.4114740919903852,
+              "tokens": 64,
+              "tokens_per_second": 155.5383467533005,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.41321048204554245,
+              "tokens": 64,
+              "tokens_per_second": 154.88474465404818,
+              "peak_allocated_bytes": 1221744128
+            },
+            {
+              "seconds": 0.4131472520530224,
+              "tokens": 64,
+              "tokens_per_second": 154.90844894155651,
+              "peak_allocated_bytes": 1221744128
+            }
+          ],
+          "tps_change_vs_default_pct": 0.23256813430030387,
+          "time_change_vs_default_pct": -0.2320285099237207
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "torch": "2.9.1+cu128",
+      "config": {
+        "model_name_or_path": "/home/jyp/huggingface/Qwen3-0.6B",
+        "dtype": "bfloat16",
+        "max_model_length": 97,
+        "max_num_batched_tokens": 64,
+        "max_num_sequences": 8,
+        "block_size": 16,
+        "max_cached_blocks": 48,
+        "enable_chunked_prefill": true,
+        "enable_prefix_caching": false,
+        "enforce_eager": false
+      },
+      "batch": 8,
+      "execution": "graph",
+      "warmup": 2,
+      "repeats": 7,
+      "prompt_tokens": 32,
+      "completion_tokens_per_request": 64,
+      "memory_profile": {
+        "warmup_cases": [
+          {
+            "name": "prefill_tokens",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 1,
+            "max_context": 64,
+            "peak_allocated_bytes": 1204619264
+          },
+          {
+            "name": "prefill_requests",
+            "query_tokens": 64,
+            "requests": 8,
+            "logit_rows": 8,
+            "max_context": 8,
+            "peak_allocated_bytes": 1238771712
+          },
+          {
+            "name": "decode",
+            "query_tokens": 8,
+            "requests": 8,
+            "logit_rows": 8,
+            "max_context": 97,
+            "peak_allocated_bytes": 1205230592
+          },
+          {
+            "name": "partial_prefill",
+            "query_tokens": 64,
+            "requests": 1,
+            "logit_rows": 0,
+            "max_context": 96,
+            "peak_allocated_bytes": 1204619264
+          },
+          {
+            "name": "mixed_requests",
+            "query_tokens": 64,
+            "requests": 8,
+            "logit_rows": 7,
+            "max_context": 97,
+            "peak_allocated_bytes": 1205057536
+          },
+          {
+            "name": "mixed_tokens",
+            "query_tokens": 64,
+            "requests": 2,
+            "logit_rows": 1,
+            "max_context": 97,
+            "peak_allocated_bytes": 1204619776
+          },
+          {
+            "name": "prefill_requests_filtered_sampling",
+            "query_tokens": 64,
+            "requests": 8,
+            "logit_rows": 8,
+            "max_context": 8,
+            "peak_allocated_bytes": 1269133824
+          }
+        ],
+        "temporary_kv_bytes": 1835008,
+        "activation_reserve_bytes": 58095616,
+        "graph_reserve_bytes": 8769024,
+        "gpu_total_bytes": 8585216000,
+        "budget_bytes": 6868172800,
+        "kv_blocks": 48,
+        "kv_bytes": 88080384,
+        "measured_graph_bytes": 19968,
+        "allocated_after_init_bytes": 1297303552,
+        "post_init_peak_bytes": 1297532928
+      },
+      "results": [
+        {
+          "case": "legacy_sampler",
+          "median_seconds": 0.5528789359959774,
+          "tokens_per_second": 926.0616866831135,
+          "min_seconds": 0.5493735540076159,
+          "max_seconds": 0.5597147819935344,
+          "trials": [
+            {
+              "seconds": 0.5526118270354345,
+              "tokens": 512,
+              "tokens_per_second": 926.5093053594193,
+              "peak_allocated_bytes": 1302173696
+            },
+            {
+              "seconds": 0.5597147819935344,
+              "tokens": 512,
+              "tokens_per_second": 914.7516136279467,
+              "peak_allocated_bytes": 1302173696
+            },
+            {
+              "seconds": 0.5493735540076159,
+              "tokens": 512,
+              "tokens_per_second": 931.9705986300575,
+              "peak_allocated_bytes": 1302173696
+            },
+            {
+              "seconds": 0.5510305889765732,
+              "tokens": 512,
+              "tokens_per_second": 929.1680176066731,
+              "peak_allocated_bytes": 1302173696
+            },
+            {
+              "seconds": 0.5531899119960144,
+              "tokens": 512,
+              "tokens_per_second": 925.541100618785,
+              "peak_allocated_bytes": 1302173696
+            },
+            {
+              "seconds": 0.5544592529768124,
+              "tokens": 512,
+              "tokens_per_second": 923.4222303102441,
+              "peak_allocated_bytes": 1302173696
+            },
+            {
+              "seconds": 0.5528789359959774,
+              "tokens": 512,
+              "tokens_per_second": 926.0616866831135,
+              "peak_allocated_bytes": 1302173696
+            }
+          ],
+          "tps_change_vs_default_pct": -0.021916371966790305,
+          "time_change_vs_default_pct": 0.021921176293315803
+        },
+        {
+          "case": "default",
+          "median_seconds": 0.5527577649918385,
+          "tokens_per_second": 926.2646902980363,
+          "min_seconds": 0.5495366109535098,
+          "max_seconds": 0.5716857889783569,
+          "trials": [
+            {
+              "seconds": 0.5508618159801699,
+              "tokens": 512,
+              "tokens_per_second": 929.4526960250066,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5506325070164166,
+              "tokens": 512,
+              "tokens_per_second": 929.8397633191953,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5495366109535098,
+              "tokens": 512,
+              "tokens_per_second": 931.6940669551035,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5527577649918385,
+              "tokens": 512,
+              "tokens_per_second": 926.2646902980363,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5716857889783569,
+              "tokens": 512,
+              "tokens_per_second": 895.5968643456756,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5635765950428322,
+              "tokens": 512,
+              "tokens_per_second": 908.4834333141313,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5543517980258912,
+              "tokens": 512,
+              "tokens_per_second": 923.6012254732271,
+              "peak_allocated_bytes": 1299789824
+            }
+          ],
+          "tps_change_vs_default_pct": 0.0,
+          "time_change_vs_default_pct": 0.0
+        },
+        {
+          "case": "greedy",
+          "median_seconds": 0.5477807460119948,
+          "tokens_per_second": 934.6805336396192,
+          "min_seconds": 0.5432525950018317,
+          "max_seconds": 0.558532486029435,
+          "trials": [
+            {
+              "seconds": 0.5463990970165469,
+              "tokens": 512,
+              "tokens_per_second": 937.0440083002093,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5448107210104354,
+              "tokens": 512,
+              "tokens_per_second": 939.7759263077958,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5477807460119948,
+              "tokens": 512,
+              "tokens_per_second": 934.6805336396192,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.558532486029435,
+              "tokens": 512,
+              "tokens_per_second": 916.6879506683114,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.551001524028834,
+              "tokens": 512,
+              "tokens_per_second": 929.2170305743238,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5512823340250179,
+              "tokens": 512,
+              "tokens_per_second": 928.7437097100318,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5432525950018317,
+              "tokens": 512,
+              "tokens_per_second": 942.4713378465752,
+              "peak_allocated_bytes": 1299789824
+            }
+          ],
+          "tps_change_vs_default_pct": 0.908578663284132,
+          "time_change_vs_default_pct": -0.9003978406196045
+        },
+        {
+          "case": "seed",
+          "median_seconds": 0.554483401007019,
+          "tokens_per_second": 923.3820148089858,
+          "min_seconds": 0.5520770069560967,
+          "max_seconds": 0.5591628240072168,
+          "trials": [
+            {
+              "seconds": 0.5534250320051797,
+              "tokens": 512,
+              "tokens_per_second": 925.1478888566212,
+              "peak_allocated_bytes": 1304602624
+            },
+            {
+              "seconds": 0.5564532990101725,
+              "tokens": 512,
+              "tokens_per_second": 920.1131539892986,
+              "peak_allocated_bytes": 1304602624
+            },
+            {
+              "seconds": 0.554483401007019,
+              "tokens": 512,
+              "tokens_per_second": 923.3820148089858,
+              "peak_allocated_bytes": 1304602624
+            },
+            {
+              "seconds": 0.5524936590227298,
+              "tokens": 512,
+              "tokens_per_second": 926.7074682913892,
+              "peak_allocated_bytes": 1304602624
+            },
+            {
+              "seconds": 0.5520770069560967,
+              "tokens": 512,
+              "tokens_per_second": 927.4068536614787,
+              "peak_allocated_bytes": 1304602624
+            },
+            {
+              "seconds": 0.5591628240072168,
+              "tokens": 512,
+              "tokens_per_second": 915.6545786266217,
+              "peak_allocated_bytes": 1304602624
+            },
+            {
+              "seconds": 0.5561203639954329,
+              "tokens": 512,
+              "tokens_per_second": 920.6640021623175,
+              "peak_allocated_bytes": 1304602624
+            }
+          ],
+          "tps_change_vs_default_pct": -0.31121508994614855,
+          "time_change_vs_default_pct": 0.3121866619469449
+        },
+        {
+          "case": "top_k_top_p",
+          "median_seconds": 0.627741664997302,
+          "tokens_per_second": 815.6221397255837,
+          "min_seconds": 0.6243930039927363,
+          "max_seconds": 0.6482218700111844,
+          "trials": [
+            {
+              "seconds": 0.6271240800269879,
+              "tokens": 512,
+              "tokens_per_second": 816.4253555340538,
+              "peak_allocated_bytes": 1358888960
+            },
+            {
+              "seconds": 0.6482218700111844,
+              "tokens": 512,
+              "tokens_per_second": 789.8530174416454,
+              "peak_allocated_bytes": 1358888960
+            },
+            {
+              "seconds": 0.6243930039927363,
+              "tokens": 512,
+              "tokens_per_second": 819.9963752411874,
+              "peak_allocated_bytes": 1358888960
+            },
+            {
+              "seconds": 0.6332417519879527,
+              "tokens": 512,
+              "tokens_per_second": 808.5379689394528,
+              "peak_allocated_bytes": 1358888960
+            },
+            {
+              "seconds": 0.6270256959833205,
+              "tokens": 512,
+              "tokens_per_second": 816.5534575055433,
+              "peak_allocated_bytes": 1358888960
+            },
+            {
+              "seconds": 0.6416840099846013,
+              "tokens": 512,
+              "tokens_per_second": 797.900511830249,
+              "peak_allocated_bytes": 1358888960
+            },
+            {
+              "seconds": 0.627741664997302,
+              "tokens": 512,
+              "tokens_per_second": 815.6221397255837,
+              "peak_allocated_bytes": 1358888960
+            }
+          ],
+          "tps_change_vs_default_pct": -11.945025188950265,
+          "time_change_vs_default_pct": 13.565417757011634
+        },
+        {
+          "case": "top_k_top_p_seed",
+          "median_seconds": 0.632319567957893,
+          "tokens_per_second": 809.7171524416508,
+          "min_seconds": 0.624201595026534,
+          "max_seconds": 0.6559265700052492,
+          "trials": [
+            {
+              "seconds": 0.645333931024652,
+              "tokens": 512,
+              "tokens_per_second": 793.3876949365637,
+              "peak_allocated_bytes": 1363750912
+            },
+            {
+              "seconds": 0.632319567957893,
+              "tokens": 512,
+              "tokens_per_second": 809.7171524416508,
+              "peak_allocated_bytes": 1363750912
+            },
+            {
+              "seconds": 0.624201595026534,
+              "tokens": 512,
+              "tokens_per_second": 820.2478239073316,
+              "peak_allocated_bytes": 1363750912
+            },
+            {
+              "seconds": 0.6294800689793192,
+              "tokens": 512,
+              "tokens_per_second": 813.3696763905342,
+              "peak_allocated_bytes": 1363750912
+            },
+            {
+              "seconds": 0.6559265700052492,
+              "tokens": 512,
+              "tokens_per_second": 780.5751793160363,
+              "peak_allocated_bytes": 1363750912
+            },
+            {
+              "seconds": 0.6424254820449278,
+              "tokens": 512,
+              "tokens_per_second": 796.9795942250521,
+              "peak_allocated_bytes": 1363750912
+            },
+            {
+              "seconds": 0.6266171709867194,
+              "tokens": 512,
+              "tokens_per_second": 817.0858120497489,
+              "peak_allocated_bytes": 1363750912
+            }
+          ],
+          "tps_change_vs_default_pct": -12.582530574374474,
+          "time_change_vs_default_pct": 14.393611090606617
+        },
+        {
+          "case": "stop_no_match",
+          "median_seconds": 0.5719771930016577,
+          "tokens_per_second": 895.1405864857903,
+          "min_seconds": 0.5549327420303598,
+          "max_seconds": 0.59044180897763,
+          "trials": [
+            {
+              "seconds": 0.5719771930016577,
+              "tokens": 512,
+              "tokens_per_second": 895.1405864857903,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5599658089922741,
+              "tokens": 512,
+              "tokens_per_second": 914.3415397475886,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5729887360357679,
+              "tokens": 512,
+              "tokens_per_second": 893.5603229171318,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5549327420303598,
+              "tokens": 512,
+              "tokens_per_second": 922.6343324539121,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.59044180897763,
+              "tokens": 512,
+              "tokens_per_second": 867.1472653444805,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5665493889828213,
+              "tokens": 512,
+              "tokens_per_second": 903.7164454792568,
+              "peak_allocated_bytes": 1299789824
+            },
+            {
+              "seconds": 0.5760807280312292,
+              "tokens": 512,
+              "tokens_per_second": 888.7643260516164,
+              "peak_allocated_bytes": 1299789824
+            }
+          ],
+          "tps_change_vs_default_pct": -3.3601738399669956,
+          "time_change_vs_default_pct": 3.477007330707149
+        }
+      ]
+    }
+  ]
+}

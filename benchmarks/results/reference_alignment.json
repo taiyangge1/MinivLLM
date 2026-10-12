@@ -1,0 +1,316 @@
+{
+  "model": "/home/jyp/huggingface/Qwen3-0.6B",
+  "dtype": "float32",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.9.1+cu128",
+  "transformers": "4.57.3",
+  "atol": 0.005,
+  "rtol": 0.001,
+  "max_tokens": 8,
+  "results": [
+    {
+      "mode": "full",
+      "config": {
+        "model_name_or_path": "/home/jyp/huggingface/Qwen3-0.6B",
+        "dtype": "float32",
+        "max_model_length": 128,
+        "max_num_batched_tokens": 128,
+        "max_num_sequences": 3,
+        "block_size": 4,
+        "max_cached_blocks": 64,
+        "enable_chunked_prefill": false,
+        "enforce_eager": true
+      },
+      "requests": [
+        {
+          "prompt_tokens": 11,
+          "reference_token_ids": [
+            7281,
+            11,
+            10339,
+            1128,
+            264,
+            84648,
+            6500,
+            374
+          ],
+          "actual_token_ids": [
+            7281,
+            11,
+            10339,
+            1128,
+            264,
+            84648,
+            6500,
+            374
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 2.288818359375e-05,
+          "mean_abs_logit_error": 2.5874635412037605e-06
+        },
+        {
+          "prompt_tokens": 5,
+          "reference_token_ids": [
+            12095,
+            13,
+            576,
+            6722,
+            315,
+            15344,
+            374,
+            21718
+          ],
+          "actual_token_ids": [
+            12095,
+            13,
+            576,
+            6722,
+            315,
+            15344,
+            374,
+            21718
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 2.765655517578125e-05,
+          "mean_abs_logit_error": 2.9077780254738173e-06
+        },
+        {
+          "prompt_tokens": 48,
+          "reference_token_ids": [
+            393,
+            3279,
+            84648,
+            53588,
+            5648,
+            31039,
+            6350,
+            6894
+          ],
+          "actual_token_ids": [
+            393,
+            3279,
+            84648,
+            53588,
+            5648,
+            31039,
+            6350,
+            6894
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 3.24249267578125e-05,
+          "mean_abs_logit_error": 2.8853123694716487e-06
+        }
+      ],
+      "kv_released": true
+    },
+    {
+      "mode": "chunked",
+      "config": {
+        "model_name_or_path": "/home/jyp/huggingface/Qwen3-0.6B",
+        "dtype": "float32",
+        "max_model_length": 128,
+        "max_num_batched_tokens": 8,
+        "max_num_sequences": 3,
+        "block_size": 4,
+        "max_cached_blocks": 64,
+        "enable_chunked_prefill": true,
+        "enforce_eager": true
+      },
+      "requests": [
+        {
+          "prompt_tokens": 11,
+          "reference_token_ids": [
+            7281,
+            11,
+            10339,
+            1128,
+            264,
+            84648,
+            6500,
+            374
+          ],
+          "actual_token_ids": [
+            7281,
+            11,
+            10339,
+            1128,
+            264,
+            84648,
+            6500,
+            374
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 1.996755599975586e-05,
+          "mean_abs_logit_error": 2.35781294577464e-06
+        },
+        {
+          "prompt_tokens": 5,
+          "reference_token_ids": [
+            12095,
+            13,
+            576,
+            6722,
+            315,
+            15344,
+            374,
+            21718
+          ],
+          "actual_token_ids": [
+            12095,
+            13,
+            576,
+            6722,
+            315,
+            15344,
+            374,
+            21718
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 3.0994415283203125e-05,
+          "mean_abs_logit_error": 3.2733323678257875e-06
+        },
+        {
+          "prompt_tokens": 48,
+          "reference_token_ids": [
+            393,
+            3279,
+            84648,
+            53588,
+            5648,
+            31039,
+            6350,
+            6894
+          ],
+          "actual_token_ids": [
+            393,
+            3279,
+            84648,
+            53588,
+            5648,
+            31039,
+            6350,
+            6894
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 4.267692565917969e-05,
+          "mean_abs_logit_error": 3.864587597490754e-06
+        }
+      ],
+      "kv_released": true
+    },
+    {
+      "mode": "graph",
+      "config": {
+        "model_name_or_path": "/home/jyp/huggingface/Qwen3-0.6B",
+        "dtype": "float32",
+        "max_model_length": 128,
+        "max_num_batched_tokens": 8,
+        "max_num_sequences": 3,
+        "block_size": 4,
+        "max_cached_blocks": 64,
+        "enable_chunked_prefill": true,
+        "enforce_eager": false
+      },
+      "requests": [
+        {
+          "prompt_tokens": 11,
+          "reference_token_ids": [
+            7281,
+            11,
+            10339,
+            1128,
+            264,
+            84648,
+            6500,
+            374
+          ],
+          "actual_token_ids": [
+            7281,
+            11,
+            10339,
+            1128,
+            264,
+            84648,
+            6500,
+            374
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 1.996755599975586e-05,
+          "mean_abs_logit_error": 2.35781294577464e-06
+        },
+        {
+          "prompt_tokens": 5,
+          "reference_token_ids": [
+            12095,
+            13,
+            576,
+            6722,
+            315,
+            15344,
+            374,
+            21718
+          ],
+          "actual_token_ids": [
+            12095,
+            13,
+            576,
+            6722,
+            315,
+            15344,
+            374,
+            21718
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 3.0994415283203125e-05,
+          "mean_abs_logit_error": 3.2733323678257875e-06
+        },
+        {
+          "prompt_tokens": 48,
+          "reference_token_ids": [
+            393,
+            3279,
+            84648,
+            53588,
+            5648,
+            31039,
+            6350,
+            6894
+          ],
+          "actual_token_ids": [
+            393,
+            3279,
+            84648,
+            53588,
+            5648,
+            31039,
+            6350,
+            6894
+          ],
+          "greedy_tokens_match": true,
+          "logits_aligned": true,
+          "logits_compared": 8,
+          "max_abs_logit_error": 4.267692565917969e-05,
+          "mean_abs_logit_error": 3.864587597490754e-06
+        }
+      ],
+      "kv_released": true
+    }
+  ],
+  "passed": true
+}

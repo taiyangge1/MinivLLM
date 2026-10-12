@@ -1,0 +1,2 @@
+# Keep small summaries/reports; raw profiler timelines can be tens of MB.
+*_trace.json

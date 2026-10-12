@@ -1,112 +1,230 @@
-import atexit
-import torch.distributed as dist
-import time
-import torch.multiprocessing as mp
+"""Synchronous offline generation. Use as a context manager to release GPU/IPC state."""
 
-from myvllm.engine.sequence import Sequence
-from myvllm.engine.scheduler import Scheduler
-from myvllm.engine.model_runner import ModelRunner
-from myvllm.sampling_parameters import SamplingParams
+import atexit
+import socket
+import warnings
+from dataclasses import replace
+from typing import TypedDict
+from uuid import uuid4
+
+import torch
+import torch.distributed as dist
+import torch.multiprocessing as mp
 from transformers import AutoTokenizer
+
+from myvllm.config import resolve_model_config
+from myvllm.engine.model_runner import ModelRunner
+from myvllm.engine.output import sequence_text
+from myvllm.engine.scheduler import Scheduler
+from myvllm.engine.sequence import Sequence
+from myvllm.sampling_parameters import SamplingParams
+
+
+class GenerationOutput(TypedDict):
+    text: list[str]
+    token_ids: list[list[int]]
+    finish_reasons: list[str]
+    stop_reasons: list[str | int | None]
 
 
 def worker_process(config, rank, event):
-    """Worker process function that initializes ModelRunner and enters loop."""
-    # FIRST print before any other code
-    import sys
-    import os
-    sys.stdout = os.fdopen(sys.stdout.fileno(), 'w', buffering=1)  # Line buffering
-    sys.stderr = os.fdopen(sys.stderr.fileno(), 'w', buffering=1)
-
-    model_runner = ModelRunner(config, rank, event)
-    model_runner.loop()
+    runner = None
+    try:
+        runner = ModelRunner(config, rank, event)
+        runner.loop()
+    finally:
+        if runner is not None:
+            runner.exit()
 
 
 class LLMEngine:
-    def __init__(self, config: dict):
-        self.config = config
-        world_size = config.get("world_size", 1)
+    def __init__(self, config: dict, *, trace_callback=None):
+        self.closed = False
+        self.model_runner = None
+        self.processes, self.events = [], []
+        self.config = resolve_model_config(config)
+        config = self.config
+        if not torch.cuda.is_available() or torch.cuda.device_count() < config["world_size"]:
+            raise RuntimeError("Not enough CUDA devices for world_size")
+        if dist.is_initialized():
+            raise RuntimeError(
+                "An existing process group is active; close it before creating this engine"
+            )
+        if (
+            not config["enable_chunked_prefill"]
+            and config["max_model_length"] > config["max_num_batched_tokens"]
+        ):
+            raise ValueError(
+                "Without chunked prefill, max_num_batched_tokens must cover max_model_length for recomputation"
+            )
+        self.tokenizer = AutoTokenizer.from_pretrained(config["model_name_or_path"])
+        if config.get("eos") is None:
+            config["eos"] = self.tokenizer.eos_token_id
+        # Unique names avoid attaching to or unlinking another engine's memory.
+        config["shm_name"] = f"myvllm_{uuid4().hex}"
+        config.setdefault("shm_bytes", 16 * 2**20)
+        if "init_method" not in config:
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1", 0))
+                config["init_method"] = f"tcp://127.0.0.1:{sock.getsockname()[1]}"
         ctx = mp.get_context("spawn")
-        self.processes = []
-        self.events = []
-        for i in range(1, world_size):
-            event = ctx.Event()
-            process = ctx.Process(target=worker_process, args=(config, i, event))
-            self.events.append(event)
-            self.processes.append(process)
-            process.start()
-        # start the engine only on the master thread with rank = 0
-        self.model_runner = ModelRunner(config, rank=0, event=self.events)
-        self.tokenizer = AutoTokenizer.from_pretrained(config.get("model_name_or_path", "gpt2"))
-        
-        # scheduler needs to init after model_runner: when world_size > 1,
-        # ModelRunner.__init__ calls dist.init_process_group() which is a
-        # collective barrier — rank-0 blocks until all worker ranks have joined.
-        # The scheduler should only be created after that rendezvous completes.
-        # When world_size == 1 there is no barrier and no real dependency.
-        self.scheduler = Scheduler(
-            max_num_sequences=config.get("max_num_sequences", 16),
-            max_num_batched_tokens=config.get("max_num_batched_tokens", 1024),
-            max_cached_blocks=config.get("max_cached_blocks", 1024),
-            block_size=config.get("block_size", 256),
-            eos=config.get("eos", 50256)
+        try:
+            for rank in range(1, config["world_size"]):
+                event = ctx.Event()
+                process = ctx.Process(target=worker_process, args=(config, rank, event))
+                process.start()
+                self.events.append(event)
+                self.processes.append(process)
+            self.model_runner = ModelRunner(config, 0, self.events)
+            self.scheduler = Scheduler(
+                config["max_num_sequences"],
+                config["max_num_batched_tokens"],
+                config["max_cached_blocks"],
+                config["block_size"],
+                config["eos"],
+                trace_callback=trace_callback,
+                enable_chunked_prefill=config["enable_chunked_prefill"],
+                enable_prefix_caching=config["enable_prefix_caching"],
+                prefill_scheduler=config["prefill_scheduler"],
+                max_prefill_chunk_tokens=config["max_prefill_chunk_tokens"],
+                prefill_aging_steps=config["prefill_aging_steps"],
+                tokenizer=self.tokenizer,
+            )
+        except Exception:
+            self._stop_workers()
+            if dist.is_initialized():
+                dist.destroy_process_group()
+            raise
+        atexit.register(self.close)
+
+    def _stop_workers(self):
+        for process in self.processes:
+            if process.is_alive():
+                process.terminate()
+            process.join(timeout=5)
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        atexit.unregister(self.close)
+        try:
+            if self.model_runner is not None:
+                self.model_runner.call("exit")
+        finally:
+            self.model_runner = None
+            for process in self.processes:
+                process.join(timeout=5)
+                if process.is_alive():
+                    warnings.warn("Worker did not exit cleanly; terminating it", RuntimeWarning)
+                    process.terminate()
+                    process.join(timeout=5)
+
+    exit = close  # Compatibility with the original public method.
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+    def _check_open(self):
+        if self.closed:
+            raise RuntimeError("Engine is closed")
+        if any(not process.is_alive() for process in self.processes):
+            raise RuntimeError("A tensor-parallel worker exited unexpectedly")
+
+    def _make_sequence(self, prompt, sampling_params):
+        sampling_params = replace(sampling_params)  # Revalidate mutable public params.
+        if any(t >= self.config["vocab_size"] for t in sampling_params.stop_token_ids):
+            raise ValueError("Stop token IDs must be within the model vocabulary")
+        ids = (
+            self.tokenizer.encode(prompt, add_special_tokens=False)
+            if isinstance(prompt, str)
+            else list(prompt)
+        )
+        limit = min(
+            sampling_params.max_model_length or self.config["max_model_length"],
+            self.config["max_model_length"],
+            self.config["max_cached_blocks"] * self.config["block_size"],
+        )
+        if len(ids) >= limit:
+            raise ValueError(
+                f"Prompt has {len(ids)} tokens; it must leave generation room below {limit}"
+            )
+        if any(
+            not isinstance(token, int) or not 0 <= token < self.config["vocab_size"]
+            for token in ids
+        ):
+            raise ValueError("Token IDs must be integers within the model vocabulary")
+        return Sequence(
+            ids, self.config["block_size"], replace(sampling_params, max_model_length=limit)
         )
 
-        atexit.register(self.exit)
+    def add_prompt(self, prompt: str | list[int], sampling_params: SamplingParams):
+        self._check_open()
+        seq = self._make_sequence(prompt, sampling_params)
+        self.scheduler.add_sequence(seq)
+        return seq.seq_id
 
+    def prefix_cache_stats(self) -> dict:
+        self._check_open()
+        return self.scheduler.block_manager.cache_stats()
 
-    def exit(self):
-        self.model_runner.call("exit")
-        del self.model_runner
-        for process in self.processes:
-            process.join()
+    def get_sequence(self, seq_id: int) -> Sequence | None:
+        """Inspect a live request; the synchronous engine itself is not thread-safe."""
+        self._check_open()
+        return self.scheduler.get_sequence(seq_id)
 
-    # call scheduler to schedule the next batch
-    # return scheduled sequences and whether it is for prefilling
-    # call model_runner.run() to run the model
-    # call postprocessor to process the outputs and update sequences and update block manager
+    def cancel_request(self, seq_id: int, reason: str = "cancelled") -> bool:
+        """Call between GPU steps; ContinuousBatching handles cross-thread cancellation."""
+        self._check_open()
+        return self.scheduler.cancel(seq_id, reason) is not None
+
+    def clear_prefix_cache(self):
+        """Drop cached identities without changing active requests' KV ownership."""
+        self._check_open()
+        self.scheduler.block_manager.clear_prefix_cache()
+
     def step(self) -> tuple[list[tuple[int, list[int]]], int, bool]:
-        scheduled_sequences, is_prefill = self.scheduler.schedule()
-        num_processed_tokens = 0
-        if not scheduled_sequences:
-            return [], num_processed_tokens, is_prefill
-        # run the model
-        outputs = self.model_runner.call("run", scheduled_sequences, is_prefill)
-        # Move outputs to CPU and convert them to a list
-        if outputs is not None:
-            outputs = outputs.cpu().tolist()
-        # postprocess the outputs
-        self.scheduler.postprocess(scheduled_sequences, outputs)
+        self._check_open()
+        sequences, is_prefill = self.scheduler.schedule()
+        if not sequences:
+            return [], 0, is_prefill
+        count = sum(seq.num_scheduled_tokens for seq in sequences)
+        try:
+            tokens = self.model_runner.call("run", sequences, is_prefill)
+            self.scheduler.postprocess(sequences, tokens)
+        except Exception:
+            # A failed GPU step can leave partially written KV: prohibit further
+            # generation on that engine instead of silently continuing corrupted state.
+            self.close()
+            raise
+        return (
+            [(seq.seq_id, seq.completion_token_ids) for seq in sequences if seq.is_finished],
+            count,
+            is_prefill,
+        )
 
-        outputs = [(seq.seq_id, seq.completion_token_ids) for seq in scheduled_sequences if seq.is_finished]
-        num_processed_tokens = sum(len(seq) for seq in scheduled_sequences) if is_prefill else len(scheduled_sequences)
-
-        return outputs, num_processed_tokens, is_prefill
-
-
-    # add prompt string to the waiting queue by first transforming it to Sequence object
-    def add_prompt(self, prompt: str, sampling_params: SamplingParams) -> None:
-        self.scheduler.add_sequence(Sequence(token_ids=self.tokenizer.encode(prompt), block_size=self.config['block_size'],sampling_params=sampling_params))
-
-    # given a list of prompts
-    # add_prompt for each prompt
-    # call step until all sequences are finished
-    # return the generated texts
-    def generate(self, prompts: list[str], sampling_params: SamplingParams) -> list[str]:
-        for prompt in prompts:
-            self.add_prompt(prompt, sampling_params)
-        generated_tokens = {}
+    def generate(
+        self, prompts: list[str | list[int]], sampling_params: SamplingParams
+    ) -> GenerationOutput:
+        self._check_open()
+        if not self.scheduler.is_finished():
+            raise RuntimeError("Pending requests exist; drain them with step() before generate()")
+        # Validate the complete batch first, so one invalid prompt leaves no queued
+        # requests behind and the caller can retry with corrected input.
+        sequences = [self._make_sequence(prompt, sampling_params) for prompt in prompts]
+        for seq in sequences:
+            self.scheduler.add_sequence(seq)
+        generated = {}
         while not self.scheduler.is_finished():
-            start_t = time.time()
-            outputs, num_processed_tokens, is_prefill = self.step()
-            end_t = time.time()
-            running_time = end_t - start_t + 1e-10
-            if is_prefill:
-                print(num_processed_tokens, 'number of processed tokens', num_processed_tokens/running_time, "tokens/sec during prefilling")
-            else:
-                print(num_processed_tokens, 'number of processed tokens', num_processed_tokens/running_time, "tokens/sec during decoding")
-            generated_tokens.update({seq_id: tokens for seq_id, tokens in outputs})
-
-        generated_tokens = [generated_tokens[seq_id] for seq_id in sorted(generated_tokens.keys())]
-        output = {'text': [self.tokenizer.decode(tokens) for tokens in generated_tokens], 'token_ids': generated_tokens}
-        return output
+            outputs, _, _ = self.step()
+            generated.update(outputs)
+        token_ids = [generated[seq.seq_id] for seq in sequences]
+        return {
+            "text": [sequence_text(seq, self.tokenizer) for seq in sequences],
+            "token_ids": token_ids,
+            "finish_reasons": [seq.finish_reason for seq in sequences],
+            "stop_reasons": [seq.stop_reason for seq in sequences],
+        }
