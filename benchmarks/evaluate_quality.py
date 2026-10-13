@@ -1,7 +1,7 @@
 """Offline fixed-history quality baseline for the current optimized engine.
 
 Both independent loaders run identical tokens and scoring policies. This is
-teacher forcing through the dense prefill backbone, not a generation throughput
+teacher forcing through fixed-chunk paged KV attention, not a generation throughput
 benchmark and not CMRC generation EM/F1. Vocabulary projection is tiled.
 """
 
@@ -54,22 +54,35 @@ def pair_tokens(tokenizer, context, continuation):
 
 
 class PairScorer:
-    def __init__(self, engine, reference, logit_batch, atol, rtol):
+    def __init__(self, engine, reference, logit_batch, atol, rtol, chunk_tokens=128):
         self.engine, self.reference = engine, reference
         self.logit_batch, self.atol, self.rtol = logit_batch, atol, rtol
+        self.chunk_tokens = chunk_tokens
 
     @torch.inference_mode()
     def window(self, tokens, first_target):
         ids = torch.tensor(tokens, device="cuda")
         size = len(tokens)
-        set_context(
-            True,
-            cu_seqlens_q=torch.tensor([0, size], device="cuda", dtype=torch.int32),
-            max_seqlen_q=size,
-            positions=torch.arange(size, device="cuda"),
-        )
         try:
-            own = self.engine.model_runner.model(ids)
+            blocks = math.ceil(size / self.engine.config["block_size"])
+            if blocks > self.engine.config["max_cached_blocks"]:
+                raise RuntimeError("Quality sequence exceeds pinned KV capacity")
+            table = torch.arange(blocks, device="cuda", dtype=torch.int32)[None]
+            hidden_chunks = []
+            for begin in range(0, size, self.chunk_tokens):
+                end = min(begin + self.chunk_tokens, size)
+                positions = torch.arange(begin, end, device="cuda")
+                set_context(
+                    True,
+                    cu_seqlens_q=torch.tensor([0, end - begin], device="cuda", dtype=torch.int32),
+                    max_seqlen_q=end - begin,
+                    slot_mapping=positions,
+                    context_lens=torch.tensor([end], device="cuda", dtype=torch.int32),
+                    block_tables=table,
+                    positions=positions,
+                )
+                hidden_chunks.append(self.engine.model_runner.model(ids[begin:end]))
+            own = torch.cat(hidden_chunks)
             ref = self.reference.model(ids[None], use_cache=False).last_hidden_state[0]
             result = {
                 "tokens": 0,
@@ -210,7 +223,13 @@ def evaluate(model, dtype, policy, *, limit=None):
             local_files_only=True,
         ).eval()
         reference, reference_placement = place_reference(reference)
-        scorer = PairScorer(engine, reference, policy["logit_batch"], *TOLERANCES[dtype])
+        scorer = PairScorer(
+            engine,
+            reference,
+            policy["logit_batch"],
+            *TOLERANCES[dtype],
+            chunk_tokens=policy["engine_config"]["max_prefill_chunk_tokens"],
+        )
         for index, row in enumerate(rows):
             if row["task"] == "language_modeling":
                 ids = tokenizer.encode(row["text"], add_special_tokens=False)
@@ -310,7 +329,9 @@ def evaluate(model, dtype, policy, *, limit=None):
             "teacher_forcing": True,
             "reference": "Transformers eager independent checkpoint loader",
             "reference_placement": reference_placement,
-            "engine_path": "optimized dense prefill backbone, tiled production LM head",
+            "engine_path": "optimized fixed-chunk paged KV attention, tiled production LM head",
+            "page_mapping": "identity physical blocks; cache writes/reads active; allocator lifecycle separately covered by regressions",
+            "reference_path": "full-window eager prefill, identical teacher-forced token history",
             "quality_timing_is_not_performance": True,
             "cmrc_em_f1_measured": False,
         },

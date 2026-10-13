@@ -43,13 +43,14 @@
     "engine_config": {
       "max_model_length": 2048,
       "max_num_sequences": 1,
-      "max_num_batched_tokens": 2048,
+      "max_num_batched_tokens": 128,
       "block_size": 16,
-      "max_cached_blocks": 65,
-      "enable_chunked_prefill": false,
+      "max_cached_blocks": 129,
+      "enable_chunked_prefill": true,
       "enable_prefix_caching": false,
       "enforce_eager": true,
-      "gpu_memory_utilization": 0.85
+      "gpu_memory_utilization": 0.85,
+      "max_prefill_chunk_tokens": 128
     },
     "arc_template": "Question: {question}\nAnswer:",
     "arc_continuation_prefix": " ",

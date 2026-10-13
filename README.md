@@ -149,7 +149,7 @@ uv run python scripts/prepare_eval_data.py
 ```
 
 CPU CI 同时执行此检查。`evaluate_quality.py` 在固定 token 历史下评估中英文正文 NLL/PPL、
-ARC 完整选项概率／准确率和 CMRC 参考答案条件 NLL，独立 Transformers eager 作为对照。
+ARC 完整选项概率／准确率和 CMRC 参考答案条件 NLL，独立 Transformers eager 作为对照。引擎使用固定 128-token 分块、实际读写分页 KV 缓存。
 这些是自定义子集结果，不是完整官方 benchmark 成绩；既有合成长度参考对齐继续用于实现回归。
 
 ## 连续批处理
@@ -500,7 +500,8 @@ uv run python scripts/run_baseline.py \
 ```
 
 源码、配置和数据哈希在运行前后校验；运行中不能修改这些文件。质量评测采用 1024-token 窗口、
-stride 512，每个正文目标 token 只计分一次，文章分别计分。问答条件序列上限 2048。
+stride 512，每个正文目标 token 只计分一次，文章分别计分。每个窗口经固定 128-token 分块的
+分页 attention，真实写入并读取 KV 缓存；问答条件序列上限 2048。
 ARC 同时报告原始与 continuation-token 长度归一化准确率，后者不冒充 harness 的其他归一化定义；
 CMRC 记录首个参考答案的条件 NLL，未测生成式 EM/F1。上下文和答案分别 tokenize 后拼接，
 不使用 chat 模板或隐式 BOS/EOS，所有规则都记录在配置中。

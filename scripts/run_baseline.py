@@ -69,6 +69,7 @@ def run(config_path, output, *, work_dir, model_overrides=None):
 
     def worker(label, command, child_output, allow_reference_failure=False):
         check_source()
+        child_output.unlink(missing_ok=True)
         log = work_dir / f"{label}.log"
         with log.open("w") as stream:
             result = subprocess.run(
