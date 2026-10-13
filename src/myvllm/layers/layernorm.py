@@ -13,7 +13,8 @@ class RMSNorm(torch.nn.Module):
     def gamma(self):
         return self.weight
 
-    @torch.compile
+    # Keep the FP32 -> model-dtype rounding before multiplication by the weight.
+    @torch.compile(options={"emulate_precision_casts": True})
     def rms_forward(self, x: torch.Tensor) -> torch.Tensor:
         # Accumulate variance in FP32 so FP16 squares cannot overflow.
         values = x.float()

@@ -1,2 +1,8 @@
-# Keep small summaries/reports; raw profiler timelines can be tens of MB.
-*_trace.json
+# Keep one current optimized baseline; local experiments are ignored.
+*.json
+*.csv
+*.txt
+*.md
+*_trials/
+!baseline.json
+!README.md

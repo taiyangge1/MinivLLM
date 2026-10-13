@@ -77,11 +77,14 @@ class RotaryEmbedding(nn.Module):
         cos_sin_cache = torch.cat([cos, sin], dim=-1)
         self.register_buffer("cos_sin_cache", cos_sin_cache, persistent=False)
 
-    @torch.compile
+    # Fused arithmetic must retain the low-precision intermediate rounding.
+    @torch.compile(options={"emulate_precision_casts": True})
     # tell the position index of the token
     # apply rotary embedding to query and key
     def forward(self, positions, query, key):
-        cos_sin = self.cos_sin_cache[positions]  # (seq_len, rotary_embedding)
+        # Keep the table in FP32, but match checkpoint inference's activation
+        # precision when applying the rotation (HF casts cos/sin to x.dtype).
+        cos_sin = self.cos_sin_cache[positions].to(query.dtype)
         cos, sin = cos_sin.chunk(2, dim=-1)
         return (
             apply_rotary_pos_emb(query, cos, sin).to(query.dtype),

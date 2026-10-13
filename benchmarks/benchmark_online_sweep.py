@@ -14,6 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from myvllm.utils.experiment import experiment_report, save_report
+
 
 def aggregate_trials(trials, required_slo_fraction=0.95, max_submission_lag_ms=10):
     groups = {}
@@ -80,7 +82,7 @@ def aggregate_trials(trials, required_slo_fraction=0.95, max_submission_lag_ms=1
 
 
 def write_report(output, report):
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    save_report(output, report)
     points = report["aggregate"]["points"]
     fields = [
         "mode",
@@ -287,6 +289,19 @@ def main():
                             trials, args.required_slo_fraction, args.max_submission_lag_ms
                         ),
                     }
+                    report = experiment_report(
+                        report,
+                        model=args.model,
+                        workload=report["arguments"],
+                        measurement={
+                            "process_isolation": "trial",
+                            "repeats": args.repeats,
+                            "includes_initialization": False,
+                            "includes_drain": True,
+                            "includes_http": False,
+                            "aggregation": "median of trial statistics",
+                        },
+                    )
                     write_report(args.output, report)
                     s = result["summary"]
                     print(

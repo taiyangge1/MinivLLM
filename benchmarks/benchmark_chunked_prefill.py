@@ -15,6 +15,8 @@ import sys
 import time
 from pathlib import Path
 
+from myvllm.utils.experiment import experiment_report, save_report
+
 
 def percentile(values, fraction):
     ordered = sorted(values)
@@ -179,15 +181,35 @@ def worker(args):
                 )
                 result["trial"] = trial
                 results.append(result)
-        return {
-            "mode": f"chunked-{budget}" if chunked else "full",
-            "token_budget": budget,
-            "kv_blocks": blocks,
-            "block_size": block_size,
-            "gpu": torch.cuda.get_device_name(),
-            "torch": torch.__version__,
-            "results": results,
-        }
+        return experiment_report(
+            {
+                "mode": f"chunked-{budget}" if chunked else "full",
+                "token_budget": budget,
+                "kv_blocks": blocks,
+                "block_size": block_size,
+                "gpu": torch.cuda.get_device_name(),
+                "torch": torch.__version__,
+                "results": results,
+            },
+            model=args.model,
+            engine_config=dict(engine.config),
+            workload={
+                "short_len": args.short_len,
+                "long_len": args.long_len,
+                "num_short": args.num_short,
+                "num_long": args.num_long,
+                "max_tokens": args.max_tokens,
+                "seed": args.seed,
+                "scenarios": scenarios,
+            },
+            measurement={
+                "warmup_runs": args.warmup,
+                "repeats": args.repeats,
+                "includes_initialization": False,
+                "includes_prefill": True,
+                "includes_http": False,
+            },
+        )
 
 
 def main():
@@ -250,8 +272,18 @@ def main():
         },
         "modes": modes,
     }
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    report = experiment_report(
+        report,
+        model=args.model,
+        workload=report["settings"],
+        measurement={
+            "process_isolation": "prefill mode",
+            "repeats": args.repeats,
+            "includes_initialization": False,
+            "includes_prefill": True,
+        },
+    )
+    save_report(args.output, report)
     print("\nAcross-trial medians; latency in ms, output throughput in token/s")
     print(
         f"{'scenario':<12} {'mode':<14} {'TPS':>9} {'short TTFT':>11} "

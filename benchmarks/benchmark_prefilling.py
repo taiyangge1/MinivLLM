@@ -1,15 +1,19 @@
+import argparse
 import time
+from pathlib import Path
 
 import torch
 import triton
 import triton.language as tl
 
 from myvllm.layers.attention import flash_attention_prefill as flash_attention
-
+from myvllm.utils.experiment import experiment_report, save_report
 
 # ============================================================================
 # 1. PyTorch Standard (O(N²) memory)
 # ============================================================================
+
+
 def pytorch_standard_attention(
     q: torch.Tensor,
     k: torch.Tensor,
@@ -268,19 +272,43 @@ def benchmark(num_seqs, seq_len, num_heads=32, num_kv_heads=8, head_dim=128, num
     return results
 
 
+def main():
+    parser = argparse.ArgumentParser(description="Prefill attention correctness and timing")
+    parser.add_argument("--seq-lens", nargs="+", type=int, default=[60, 64, 1024, 4096])
+    parser.add_argument("--batch-size", type=int, default=2)
+    parser.add_argument("--iters", type=int, default=30)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--output", type=Path, default=Path("benchmarks/results/prefill.json"))
+    args = parser.parse_args()
+    if min([*args.seq_lens, args.batch_size, args.iters]) < 1:
+        parser.error("lengths, batch and iters must be positive")
+    torch.manual_seed(args.seed)
+    print("Exact attention has quadratic compute; Flash uses linear auxiliary memory.")
+    rows = [
+        {"seq_len": n, "latency_seconds": benchmark(args.batch_size, n, num_iter=args.iters)}
+        for n in args.seq_lens
+    ]
+    report = experiment_report(
+        {"results": rows},
+        workload={
+            "seq_lens": args.seq_lens,
+            "batch_size": args.batch_size,
+            "num_heads": 32,
+            "num_kv_heads": 8,
+            "head_dim": 128,
+            "dtype": "float16",
+            "seed": args.seed,
+        },
+        measurement={
+            "warmup_calls": 5,
+            "timed_calls": args.iters,
+            "includes_initialization": False,
+            "scope": "attention call including output allocation",
+            "correctness": "float32 reference before timing",
+        },
+    )
+    save_report(args.output, report)
+
+
 if __name__ == "__main__":
-    print("\n" + "=" * 80)
-    print("PREFILL ATTENTION BENCHMARK")
-    print("Comparing: PyTorch (O(N²)) | Naive Triton (O(N²)) | Flash (O(N))")
-    print("=" * 80)
-
-    benchmark(num_seqs=2, seq_len=60, num_iter=100)
-    benchmark(num_seqs=4, seq_len=64, num_iter=100)
-    benchmark(num_seqs=2, seq_len=1024, num_iter=30)
-    benchmark(num_seqs=1, seq_len=4096, num_iter=10)
-
-    # Now analyze the crossover point
-    find_crossover_point()
-
-    # Explain why
-    analyze_kernel_launches()
+    main()

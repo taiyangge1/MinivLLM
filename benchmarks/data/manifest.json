@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "collection": "minivllm-small-v1",
+  "datasets": {
+    "wikitext2": {
+      "name": "WikiText-2 raw v1",
+      "creator": "Stephen Merity, Caiming Xiong, James Bradbury, Richard Socher / Salesforce",
+      "homepage": "https://huggingface.co/datasets/Salesforce/wikitext",
+      "paper": "https://arxiv.org/abs/1609.07843",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "upstream_license_declaration": [
+        "CC-BY-SA-3.0",
+        "GFDL"
+      ],
+      "config": "wikitext-2-raw-v1"
+    },
+    "arc_easy": {
+      "name": "AI2 ARC-Easy",
+      "creator": "Peter Clark et al. / Allen Institute for AI",
+      "homepage": "https://huggingface.co/datasets/allenai/ai2_arc",
+      "paper": "https://arxiv.org/abs/1803.05457",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "config": "ARC-Easy"
+    },
+    "cmrc2018": {
+      "name": "CMRC 2018",
+      "creator": "Yiming Cui et al. / HIT and iFLYTEK Research",
+      "homepage": "https://github.com/ymcui/cmrc2018",
+      "paper": "https://aclanthology.org/D19-1600/",
+      "revision": "c0eb1b6ba219847457e6af3180da722bbeb656af",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "config": "squad-style-data"
+    }
+  },
+  "sources": [
+    {
+      "dataset": "wikitext",
+      "split": "test",
+      "path": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/test-00000-of-00001.parquet",
+      "bytes": 732610,
+      "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+    },
+    {
+      "dataset": "wikitext",
+      "split": "train",
+      "path": "wikitext-2-raw-v1/train-00000-of-00001.parquet",
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet",
+      "bytes": 6357543,
+      "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7"
+    },
+    {
+      "dataset": "ai2_arc",
+      "split": "test",
+      "path": "ARC-Easy/test-00000-of-00001.parquet",
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Easy/test-00000-of-00001.parquet",
+      "bytes": 346257,
+      "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177"
+    },
+    {
+      "dataset": "cmrc2018",
+      "split": "dev",
+      "path": "squad-style-data/cmrc2018_dev.json",
+      "url": "https://raw.githubusercontent.com/ymcui/cmrc2018/c0eb1b6ba219847457e6af3180da722bbeb656af/squad-style-data/cmrc2018_dev.json",
+      "bytes": 3299139,
+      "sha256": "e9ff74231f05c230c6fa88b84441ee334d97234cbb610991cd94b82db00c7f1f"
+    },
+    {
+      "dataset": "cmrc2018",
+      "split": "train",
+      "path": "squad-style-data/cmrc2018_train.json",
+      "url": "https://raw.githubusercontent.com/ymcui/cmrc2018/c0eb1b6ba219847457e6af3180da722bbeb656af/squad-style-data/cmrc2018_train.json",
+      "bytes": 7408757,
+      "sha256": "5497aa2f81908e31d6b0e27d99b1f90ab63a8f58fa92fffe5d17cf62eba0c212"
+    }
+  ],
+  "files": {
+    "evaluation.jsonl": {
+      "role": "evaluation",
+      "records": 128,
+      "bytes": 322207,
+      "sha256": "46c3d064e4f58e9463fd24a52a25cf7587499ab2528597f29e8b882c45b8816e",
+      "dataset_counts": {
+        "wikitext2": 32,
+        "arc_easy": 64,
+        "cmrc2018": 32
+      }
+    },
+    "calibration.jsonl": {
+      "role": "calibration",
+      "records": 32,
+      "bytes": 94595,
+      "sha256": "6c435a157ff451007c8a5f5e4bddbd831a41e3e2c344954216f790b699fe7c93",
+      "dataset_counts": {
+        "wikitext2": 16,
+        "cmrc2018": 16
+      }
+    }
+  },
+  "selection": {
+    "ranking": "ascending SHA256(salt + ':' + record ID)",
+    "salt": "minivllm-small-v1:2026",
+    "wiki": "top-level article rows joined verbatim, outer whitespace stripped; 16 medium/16 long eval articles capped at 8192 chars, 8/8 calibration capped at 4096 chars",
+    "cmrc": "128..4096 char contexts, valid answer spans, at most one question per normalized context; 32 dev questions / 16 train contexts without labels",
+    "arc": "64 test questions, original labels/options preserved",
+    "deduplication": "whitespace-normalized context/text/question SHA256; evaluation selected before calibration; exact content overlap excluded",
+    "expected_counts": {
+      "evaluation": {
+        "wikitext2": 32,
+        "arc_easy": 64,
+        "cmrc2018": 32
+      },
+      "calibration": {
+        "wikitext2": 16,
+        "cmrc2018": 16
+      }
+    }
+  },
+  "limitations": [
+    "Custom fixed subset, not official full-dataset benchmark scores",
+    "Calibration is from train; it must not use evaluation labels/results for tuning",
+    "Exact content dedup does not guarantee no near-duplicate passages or no model pretraining contamination",
+    "Perplexity windows, tokenization, prompt template and task scoring must be fixed by the evaluator",
+    "Wiki text is truncated by characters; use sliding token windows for language-model evaluation"
+  ]
+}

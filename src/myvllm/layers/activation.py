@@ -12,7 +12,9 @@ class SiluAndMul(nn.Module):
     def __init__(self):
         super().__init__()
 
-    @torch.compile
+    @torch.compile(options={"emulate_precision_casts": True})
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x, y = x.chunk(2, -1)
-        return F.silu(x) * y
+        # SiLU is one operation in eager execution: evaluate its internal math in
+        # FP32, then round once before multiplying by the up projection.
+        return F.silu(x.float()).to(x.dtype) * y

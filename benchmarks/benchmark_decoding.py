@@ -12,6 +12,7 @@ a kernel that reads the wrong memory fails before its timing is reported.
 """
 
 import argparse
+from pathlib import Path
 
 import torch
 import triton
@@ -22,6 +23,7 @@ from myvllm.layers.attention import paged_attention_decode as paged_attention_de
 # =============================================================================
 # Triton (old): scalar per-token loop inside each chunk
 # =============================================================================
+from myvllm.utils.experiment import experiment_report, save_report
 
 
 @triton.jit
@@ -506,7 +508,27 @@ def main():
     parser.add_argument("--block-size", type=int, default=256)
     parser.add_argument("--iters", type=int, default=100)
     parser.add_argument("--warmup", type=int, default=10)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--output", type=Path, default=Path("benchmarks/results/decode.json"))
     args = parser.parse_args()
+    if (
+        min(
+            [
+                *args.batch_sizes,
+                *args.seq_lens,
+                args.num_heads,
+                args.num_kv_heads,
+                args.head_dim,
+                args.block_size,
+                args.iters,
+            ]
+        )
+        < 1
+        or args.warmup < 0
+    ):
+        parser.error("dimensions and iters must be positive; warmup nonnegative")
+    torch.manual_seed(args.seed)
+    rows = []
 
     print("\n" + "=" * 74)
     print("PAGED ATTENTION DECODE BENCHMARK")
@@ -515,7 +537,7 @@ def main():
 
     for batch_size in args.batch_sizes:
         for seq_len in args.seq_lens:
-            benchmark(
+            result = benchmark(
                 batch_size=batch_size,
                 seq_len=seq_len,
                 num_heads=args.num_heads,
@@ -525,6 +547,20 @@ def main():
                 num_iterations=args.iters,
                 warmup=args.warmup,
             )
+
+            rows.append({"batch_size": batch_size, "seq_len": seq_len, "latency_ms": result})
+    report = experiment_report(
+        {"results": rows},
+        workload={k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
+        measurement={
+            "warmup_calls": args.warmup,
+            "timed_calls": args.iters,
+            "includes_initialization": False,
+            "scope": "attention call including output allocation",
+            "correctness": "float32 reference before timing",
+        },
+    )
+    save_report(args.output, report)
 
 
 if __name__ == "__main__":

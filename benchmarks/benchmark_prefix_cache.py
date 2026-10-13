@@ -12,6 +12,8 @@ import statistics
 import time
 from pathlib import Path
 
+from myvllm.utils.experiment import experiment_report, save_report
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -135,8 +137,21 @@ def main():
             trials=trials,
             memory_profile=engine.model_runner.memory_profile,
         )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    report = experiment_report(
+        report,
+        model=args.model,
+        engine_config=dict(engine.config),
+        workload={"prompt_len": args.prompt_len, "max_tokens": args.max_tokens, "seed": 42},
+        measurement={
+            "warmup_runs": args.warmup,
+            "repeats": args.repeats,
+            "includes_initialization": False,
+            "includes_prefill": True,
+            "cold": "clear prefix identities only",
+            "tokenization_included": False,
+        },
+    )
+    save_report(args.output, report)
     print(json.dumps(summary, indent=2))
     print(f"Outputs equal in all trials: {all(t['outputs_equal'] for t in trials)}")
     print(f"Report: {args.output}")

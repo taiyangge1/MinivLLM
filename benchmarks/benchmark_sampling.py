@@ -9,6 +9,8 @@ import sys
 import time
 from pathlib import Path
 
+from myvllm.utils.experiment import experiment_report, save_report
+
 
 def worker(args):
     import torch
@@ -127,8 +129,26 @@ def worker(args):
             memory_profile=engine.model_runner.memory_profile,
             results=rows,
         )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2) + "\n")
+    report = experiment_report(
+        report,
+        model=args.model,
+        engine_config=dict(engine.config),
+        workload={
+            "batch": args.batch,
+            "prompt_len": args.prompt_len,
+            "max_tokens": args.max_tokens,
+            "trial_order_seed": 2026,
+        },
+        measurement={
+            "warmup_runs": args.warmup,
+            "repeats": args.repeats,
+            "includes_initialization": False,
+            "includes_prefill": True,
+            "trial_order": "shuffled",
+            "aggregation": "median",
+        },
+    )
+    save_report(args.output, report)
     print(
         json.dumps(
             {
@@ -201,17 +221,27 @@ def main():
                 check=True,
             )
             reports.append(json.loads(path.read_text()))
-    args.output.write_text(
-        json.dumps(
-            {
-                "method": "Fixed-length paired sampling ablation; shuffled trials; independent processes per engine config.",
-                "legacy_scope": "Original sampler math on current engine; not previous whole-engine performance.",
-                "results": reports,
-            },
-            indent=2,
-        )
-        + "\n"
+    report = experiment_report(
+        {
+            "method": "Fixed-length paired sampling ablation; shuffled trials; isolated configurations.",
+            "legacy_scope": "Original sampler math on current engine, not old whole-engine performance.",
+            "results": reports,
+        },
+        model=args.model,
+        workload={
+            "batch_sizes": args.batch_sizes,
+            "executions": args.executions,
+            "prompt_len": args.prompt_len,
+            "max_tokens": args.max_tokens,
+        },
+        measurement={
+            "warmup_runs": args.warmup,
+            "repeats": args.repeats,
+            "includes_initialization": False,
+            "includes_prefill": True,
+        },
     )
+    save_report(args.output, report)
 
 
 if __name__ == "__main__":

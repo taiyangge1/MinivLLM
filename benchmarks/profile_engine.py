@@ -8,13 +8,14 @@ unprofiled benchmark for throughput comparisons.
 
 import argparse
 import functools
-import json
 import math
 import time
 from collections import defaultdict
 from pathlib import Path
 
 from benchmark_chunked_prefill import run_workload
+
+from myvllm.utils.experiment import experiment_report, save_report
 
 
 def main():
@@ -149,11 +150,23 @@ def main():
             "projected_logit_rows": sum(projected),
             "required_logit_rows": workload["completion_tokens"],
             "memory_profile": getattr(runner, "memory_profile", None),
-            "workload": workload,
+            "workload_result": workload,
         }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         summary_path = Path(f"{args.output}_summary.json")
-        summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+        summary = experiment_report(
+            summary,
+            model=args.model,
+            engine_config=dict(engine.config),
+            workload=summary["settings"],
+            measurement={
+                "warmup_runs": args.warmup,
+                "includes_initialization": False,
+                "profiler_enabled": True,
+                "purpose": "diagnosis, not throughput",
+            },
+        )
+        save_report(summary_path, summary)
         profile.export_chrome_trace(str(Path(f"{args.output}_trace.json")))
         averages = profile.key_averages(group_by_input_shape=True)
         Path(f"{args.output}_operators.txt").write_text(

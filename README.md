@@ -93,28 +93,64 @@ uv run python benchmarks/benchmark_sampling.py \
 top-k/top-p 及不会命中的文本停止条件；覆盖 eager/Graph 与 batch 1/8。各路径先预热，
 测量顺序打乱，保存所有试验和中位数。额外保留原始采样器数学实现，在当前引擎中
 运行以隔离采样器变化；这不是整个项目旧版本与新版本的性能对比，也不测在线服务容量。
-本机七轮对照结果见 [采样功能实测](benchmarks/results/sampling_features.md)，
-原始每轮数据见 [sampling_features.json](benchmarks/results/sampling_features.json)。
+当前版本的精选质量和性能结果统一见 [基线报告](benchmarks/results/README.md)。
 
-### 独立参考模型对齐
+### 独立参考模型对齐与 CI
 
-`validate_reference.py` 使用 Transformers 独立加载同一 checkpoint，采用 eager
-attention 和 KV cache，比较每个生成步的原始词表 logits 与 greedy token；覆盖完整
-prefill、chunked/mixed 及纯 decode CUDA Graph。结果写入 JSON，对齐失败返回非零退出码。
+`validate_reference.py` 独立加载同一 checkpoint 的 Transformers eager 实现。
+先沿参考模型生成的固定历史做 teacher-forcing，逐步比较完整词表 logits；再单独运行
+自由 greedy 生成并记录首次 token 分叉。低精度下不会将不同历史的后续 logits 混在一起比较。
+
+`smoke` 使用 5/11/48-token 输入；`extended` 增加分页块及 32/64-token tile 边界、
+512/1024-token 输入和接近 2048 的上下文，始终为生成留出位置。六种执行模式覆盖
+full、chunked、动态 mixed、纯 decode Graph、prefix 命中和小容量重算抢占。
+验证检查路径实际执行及 KV 引用回收，不能仅靠配置开关声称覆盖。
+FP32 要求 logits 对齐且自由 greedy token 全部一致；低精度的 token 分叉单独报告，
+具体 logits 容差及通过结果保存在 JSON，未通过时退出非零。
 
 ```bash
+# 单个模型／精度的快速验证：
 uv run python benchmarks/validate_reference.py \
-  --model /home/jyp/huggingface/Qwen3-0.6B \
-  --output benchmarks/results/reference_alignment.json
-# 本地入口也支持全部采样参数：
-uv run python main.py --model /home/jyp/huggingface/Qwen3-0.6B \
-  --temperature 0 --max-tokens 32 --prompt "解释 KV cache"
+  --model /home/jyp/huggingface/Qwen3-0.6B --dtype float32 --suite smoke
+# 完整 GPU 回归＋两个模型、三种精度的扩展矩阵：
+uv run python scripts/validate_gpu.py \
+  --models /home/jyp/huggingface/Qwen3-0.6B \
+           /home/jyp/huggingface/TinyLlama-1.1B-Chat-v1.0 \
+  --output /tmp/minivllm-validation.json
+# CPU 检查：
+uv run ruff check .
+uv run python -m unittest discover -s tests -v
 ```
 
-FP32 完整 prefill 点积显式使用 IEEE 精度，避免默认 TF32 引入额外误差。
-测试结论仅覆盖实际 checkpoint、精度、输入和运行模式，不能外推所有模型与长上下文。
-本地实测见 [生成正确性记录](benchmarks/results/generation_validation.md) 和
-[原始对齐结果](benchmarks/results/reference_alignment.json)。
+GPU 入口先检查 CUDA 和本地 checkpoint；GPU 回归有任何跳过项也会失败。
+每项 GPU 测试及每个模型／精度使用独立进程，避免编译缓存保留显存影响后续检查。`--skip-regression` 仅用于
+单独运行矩阵，报告明确记录回归未运行。
+
+[CPU CI](.github/workflows/ci.yml) 每次 push／PR 自动运行 Ruff、固定数据完整性检查和测试。
+[GPU CI](.github/workflows/gpu-validation.yml) 手动触发，需要配置带
+`self-hosted, linux, x64, gpu` 标签的 runner，并指定 runner 上的两个模型路径；
+输出作为 artifact 上传。性能数字不作为 CI 硬性门槛。
+
+本机的第二个 checkpoint 为公开的 [TinyLlama-1.1B-Chat-v1.0](https://huggingface.co/TinyLlama/TinyLlama-1.1B-Chat-v1.0)，
+使用 Llama 架构、默认 RoPE、2048 位置上限；这不等于验证了 Meta Llama-3.2 的 llama3
+RoPE 路径。模型权重存于仓库外，不加入 Git。最新结果与验证边界见
+[当前基线报告](benchmarks/results/README.md)。
+
+### 固定的小规模质量评测数据
+
+已准备 [minivllm-small-v1 数据集合](benchmarks/data/README.md)：WikiText-2 test 32 篇文章片段、
+ARC-Easy test 64 道选择题、CMRC2018 dev 32 道中文阅读题，共 128 条评测样本；另从训练划分
+保留 32 条无标签校准文本。仅两个 JSONL 数据文件，合计约 407 KiB，来源版本、抽样规则和哈希
+见 `benchmarks/data/manifest.json`。
+
+```bash
+# 离线验证数据完整性、原始标签及校准／评测分离：
+uv run python scripts/prepare_eval_data.py
+```
+
+CPU CI 同时执行此检查。`evaluate_quality.py` 在固定 token 历史下评估中英文正文 NLL/PPL、
+ARC 完整选项概率／准确率和 CMRC 参考答案条件 NLL，独立 Transformers eager 作为对照。
+这些是自定义子集结果，不是完整官方 benchmark 成绩；既有合成长度参考对齐继续用于实现回归。
 
 ## 连续批处理
 
@@ -212,7 +248,8 @@ mean/p50/p95/p99，以及包含排空时间的请求与 token 吞吐。没有样
 另存结果并重复多轮；少量样本的 p99 只作排障参考。脚本最多 200 请求，每个已接收
 请求一个消费线程，查看提交偏差以判断负载发生器是否跟得上预定到达率。
 
-本地三组真实 GPU 验证及逐请求 JSON 见 [在线负载实测](benchmarks/results/online_load.md)。
+在线负载脚本用于另行测量服务调度；当前精选基线采用固定批次的引擎延迟和吞吐，见
+[基线报告](benchmarks/results/README.md)。
 
 ### 多档负载与多轮对照
 
@@ -251,8 +288,7 @@ SLO 达标需完整生成指定长度，并同时满足首 token、最大 token 
 且要求提交偏差 p95 不超过 `--max-submission-lag-ms`（默认 10ms）。
 未合格时返回 `null`，不外推未测试的负载；小样本验证不能当作稳定服务容量承诺。
 
-公平调度的 32 轮 GPU 对照、取舍与复现命令见
-[公平调度实测](benchmarks/results/prefill_fairness.md)。
+当前基线固定 FIFO、chunk 上限 128 和关闭 prefix cache；公平调度需要按上述脚本另行做配对实验。
 
 ## 调试入口与请求追踪
 
@@ -426,7 +462,7 @@ uv run python benchmarks/benchmark_prefix_cache.py \
   --model /home/jyp/huggingface/Qwen3-0.6B --chunked-prefill --budget 128
 ```
 
-冷热缓存的性能和数值验证见 [prefix cache 实测](benchmarks/results/prefix_cache.md)。
+当前基线的数值矩阵覆盖 prefix 命中；性能基线关闭 prefix cache，避免复用收益掩盖计算成本。
 
 ## 代码目录
 
@@ -451,6 +487,44 @@ uv run python benchmarks/benchmark_tps.py --backend all
 ```
 
 内核基准引用框架实现并检查数值结果，也保留朴素和旧版实现作为对照。吞吐测试统一输入 token、精度与生成长度，仅统计生成 token，计时包含 prefill、排除模型加载和预热。性能需要在相同硬件条件下实测。
+
+### 当前优化版的固定基线
+
+配置锁定于 [`baseline_config.json`](benchmarks/baseline_config.json)：两份本地 checkpoint 的
+revision／权重和 tokenizer 元数据哈希、三精度质量计分、FP16/BF16 性能、上下文／缓存／调度配置。
+一键运行全部回归、独立参考、质量和七轮性能；每个 GPU 工作单元使用独立进程：
+
+```bash
+uv run python scripts/run_baseline.py \
+  --output /tmp/minivllm-baseline.json --work-dir /tmp/minivllm-baseline-workers
+```
+
+源码、配置和数据哈希在运行前后校验；运行中不能修改这些文件。质量评测采用 1024-token 窗口、
+stride 512，每个正文目标 token 只计分一次，文章分别计分。问答条件序列上限 2048。
+ARC 同时报告原始与 continuation-token 长度归一化准确率，后者不冒充 harness 的其他归一化定义；
+CMRC 记录首个参考答案的条件 NLL，未测生成式 EM/F1。上下文和答案分别 tokenize 后拼接，
+不使用 chat 模板或隐式 BOS/EOS，所有规则都记录在配置中。
+
+性能使用自然英文文章前缀，固定 128／1024 token 和 batch 1／8／4，生成 64 token，
+关闭 prefix cache、开启 chunked prefill 和 decode CUDA Graph。预热两轮后测七轮；
+TTFT／TPOT 使用同步后的每步完成时间，计时包含调度、采样与观测开销，排除初始化和入队。
+显存报告 PyTorch allocated／reserved、权重及固定 KV 容量，不混称为驱动总 VRAM。
+
+基线“完整运行”与“严格参考对齐”分别报告。Qwen3 低精度的已知差异继续记录为失败；
+用于误差定位的慢速替换算子不会混入生产基线。模型／dtype／配置不同的结果不能直接相减得出优化收益。
+
+### 实验记录格式
+
+所有 benchmark 使用同一 schema v1：`metadata`、`engine_config`、`workload`、
+`measurement`，以及各实验的原始 trial 和汇总。元数据包含 Git commit／dirty、实际源码
+SHA-256、Python／依赖／CUDA／GPU、模型 revision 与本地权重内容 SHA-256。
+元数据收集及权重哈希在计时区间之外；远程模型 ID 不做额外网络查询，revision 未知则
+明确保留 null，正式实验建议使用固定 revision 的本地 checkpoint。
+
+TPS 基准预热后默认测量 7 轮，保存每轮和中位数。跨后端隔离进程、统一输入／精度／
+输出长度；调度预算仍按实际后端配置记录，不能据此声称所有内部参数相同。
+新实验默认作为本地产物忽略；精选结果合并后再保留。结果目录仅保留
+[当前基线说明](benchmarks/results/README.md) 和 `baseline.json`，包含完整回归／参考矩阵、质量结果和性能原始轮次。
 
 ### Chunked prefill 性能对照
 
@@ -513,7 +587,7 @@ Graph 最大 batch 不超过单步 token 预算。profiling summary 的 `memory_
 激活预留、Graph 预留与实际初始化分配，便于核对；多种代表形状的预热不能替代
 针对实际负载的显存压力测试。
 
-本地优化前后的测量和限制见 [实测记录](benchmarks/results/runner_optimization.md)。
+当前版本仅保留优化后基线，没有把历史优化前后的差值当作本次测量的加速比。
 
 ## 功能边界
 

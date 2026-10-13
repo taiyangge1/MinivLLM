@@ -15,6 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 from myvllm import ContinuousBatching, RequestQueueFull, SamplingParams
+from myvllm.utils.experiment import experiment_report, save_report
 
 
 def arrival_offsets(count, rate, distribution, seed):
@@ -389,8 +390,29 @@ def main():
         torch=torch.__version__,
         measurement="in-process open-loop; no HTTP; latency uses worker timestamps; throughput includes drain",
     )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    from myvllm.config import resolve_model_config
+
+    resolved = resolve_model_config(config)
+    resolved["dtype"] = str(resolved["dtype"]).removeprefix("torch.")
+    resolved["max_cached_blocks"] = (
+        result["manager_stats"]["free_kv_blocks"] + result["manager_stats"]["used_kv_blocks"]
+    )
+    result = experiment_report(
+        result,
+        model=args.model,
+        engine_config=resolved,
+        workload={k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
+        measurement={
+            "warmup": "two prompts then burst",
+            "warmup_batch": args.warmup_batch,
+            "repeats": 1,
+            "includes_initialization": False,
+            "includes_drain": True,
+            "includes_http": False,
+            "latency_clock": "worker perf_counter",
+        },
+    )
+    save_report(args.output, result)
     print(json.dumps(result["summary"], ensure_ascii=False, indent=2))
     print(f"Saved {args.output}")
     if result["summary"]["outcomes"].get("failed"):

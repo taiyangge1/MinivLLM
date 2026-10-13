@@ -1,0 +1,44 @@
+name: Optimized baseline (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      qwen_model:
+        description: Local Qwen checkpoint on the GPU runner
+        required: true
+        default: /home/jyp/huggingface/Qwen3-0.6B
+      llama_model:
+        description: Local Llama checkpoint on the GPU runner
+        required: true
+        default: /home/jyp/huggingface/TinyLlama-1.1B-Chat-v1.0
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: [self-hosted, linux, x64, gpu]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.20"
+      - run: uv sync --locked --group dev
+      - name: Current regression, reference, quality and performance
+        env:
+          QWEN_CHECKPOINT: ${{ inputs.qwen_model }}
+          LLAMA_CHECKPOINT: ${{ inputs.llama_model }}
+        run: >-
+          uv run --no-sync python scripts/run_baseline.py
+          --qwen-model "$QWEN_CHECKPOINT" --llama-model "$LLAMA_CHECKPOINT"
+          --output benchmarks/results/baseline.json
+      - name: Strict independent reference status
+        run: >-
+          uv run --no-sync python -c
+          "import json; r=json.load(open('benchmarks/results/baseline.json'));
+          assert r['complete'] and r['run_valid'];
+          assert r['strict_reference_passed'], 'Strict reference alignment remains failing; evidence preserved'"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optimized-baseline
+          path: benchmarks/results/baseline.json
+          if-no-files-found: warn
