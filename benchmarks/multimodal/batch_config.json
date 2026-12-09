@@ -1,0 +1,19 @@
+{
+  "protocol": "qwen3-vl-batching-cache-v1",
+  "model": "artifacts/models/Qwen3-VL-2B-Instruct",
+  "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+  "hf_reference_report": "benchmarks/multimodal/results/baseline.json",
+  "relative_l2_budget": 0.005,
+  "fixed_history_rows": 9,
+  "generation_tokens": 32,
+  "warmup_runs": 1,
+  "repeats": 3,
+  "base_engine": {"max_model_length": 256, "block_size": 32},
+  "variants": {
+    "single_full_uncached": {"max_num_sequences": 1},
+    "batch_full_uncached": {"max_num_sequences": 4},
+    "batch_chunk_uncached": {"max_num_sequences": 4, "enable_chunked_prefill": true, "max_num_batched_tokens": 31, "max_prefill_chunk_tokens": 17},
+    "batch_chunk_warm_cache": {"max_num_sequences": 4, "enable_chunked_prefill": true, "max_num_batched_tokens": 31, "max_prefill_chunk_tokens": 17, "vision_cache_bytes": 16777216, "vision_cache_entries": 8},
+    "batch_chunk_cold_cache": {"max_num_sequences": 4, "enable_chunked_prefill": true, "max_num_batched_tokens": 31, "max_prefill_chunk_tokens": 17, "vision_cache_bytes": 16777216, "vision_cache_entries": 8}
+  }
+}

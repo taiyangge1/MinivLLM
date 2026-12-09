@@ -1,0 +1,149 @@
+{
+  "collection": "awq-independent-v1",
+  "samples": 480,
+  "counts": {
+    "wikitext2": 32,
+    "cmrc2018": 64,
+    "arc_easy": 384
+  },
+  "sha256": "f7e75f9bc675cbca3c985cd6476a4bf00f433c73b9f4f0885cf2bb5481175459",
+  "bytes": 552348,
+  "datasets": {
+    "wikitext2": {
+      "name": "WikiText-2 raw v1",
+      "creator": "Stephen Merity, Caiming Xiong, James Bradbury, Richard Socher / Salesforce",
+      "homepage": "https://huggingface.co/datasets/Salesforce/wikitext",
+      "paper": "https://arxiv.org/abs/1609.07843",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "upstream_license_declaration": [
+        "CC-BY-SA-3.0",
+        "GFDL"
+      ],
+      "config": "wikitext-2-raw-v1"
+    },
+    "arc_easy": {
+      "name": "AI2 ARC-Easy",
+      "creator": "Peter Clark et al. / Allen Institute for AI",
+      "homepage": "https://huggingface.co/datasets/allenai/ai2_arc",
+      "paper": "https://arxiv.org/abs/1803.05457",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "config": "ARC-Easy"
+    },
+    "cmrc2018": {
+      "name": "CMRC 2018",
+      "creator": "Yiming Cui et al. / HIT and iFLYTEK Research",
+      "homepage": "https://github.com/ymcui/cmrc2018",
+      "paper": "https://aclanthology.org/D19-1600/",
+      "revision": "c0eb1b6ba219847457e6af3180da722bbeb656af",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "config": "squad-style-data"
+    }
+  },
+  "sources": [
+    {
+      "dataset": "ai2_arc",
+      "split": "test",
+      "path": "ARC-Easy/test-00000-of-00001.parquet",
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Easy/test-00000-of-00001.parquet",
+      "bytes": 346257,
+      "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177"
+    },
+    {
+      "dataset": "cmrc2018",
+      "split": "dev",
+      "path": "squad-style-data/cmrc2018_dev.json",
+      "url": "https://raw.githubusercontent.com/ymcui/cmrc2018/c0eb1b6ba219847457e6af3180da722bbeb656af/squad-style-data/cmrc2018_dev.json",
+      "bytes": 3299139,
+      "sha256": "e9ff74231f05c230c6fa88b84441ee334d97234cbb610991cd94b82db00c7f1f"
+    },
+    {
+      "dataset": "wikitext",
+      "split": "validation",
+      "path": "wikitext-2-raw-v1/validation-00000-of-00001.parquet",
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/validation-00000-of-00001.parquet",
+      "sha256": "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c",
+      "bytes": 657209
+    }
+  ],
+  "excluded_files": {
+    "evaluation.jsonl": "46c3d064e4f58e9463fd24a52a25cf7587499ab2528597f29e8b882c45b8816e",
+    "calibration.jsonl": "6c435a157ff451007c8a5f5e4bddbd831a41e3e2c344954216f790b699fe7c93",
+    "awq_validation.jsonl": "ee6793daaed47fa36d318aa96edee4b9192a02c66c250d5b3afed078dc6dfc7c"
+  },
+  "frozen_candidates": {
+    "complete": true,
+    "source_sha256": "fbaef31c7ee1b7b9646fc9859e4b0dce12d0cf27e2af2a7366c9dec2115d60ba",
+    "candidates": [
+      {
+        "model": "qwen3",
+        "variant": "local_asym",
+        "directory": "artifacts/awq/quality-validation/qwen3-local_asym",
+        "weights_sha256": "ac893c80f560b385e4f0b5a75fe7e42537a56cd17eb0d26d8bcfd3af66f8c214",
+        "manifest_sha256": "b4405ff80259689481ae7813ca24e38b24771af5e3c308e11a5cf7b5501efbf3",
+        "frozen_at_utc": "2026-10-16T05:24:07.433430+00:00"
+      },
+      {
+        "model": "qwen3",
+        "variant": "official_asym",
+        "directory": "artifacts/awq/quality-validation/qwen3-official_asym",
+        "weights_sha256": "666f81c3e85db0c066eb8d4bb7542173f2aac81cca49f42de428959a8daf8e0e",
+        "manifest_sha256": "16b9c4e7045da9457784e31b877d3fbd6da118d31b6e658c58870bd1fb7bf688",
+        "frozen_at_utc": "2026-10-16T05:24:56.866289+00:00"
+      },
+      {
+        "model": "tinyllama",
+        "variant": "local_asym",
+        "directory": "artifacts/awq/quality-validation/tinyllama-local_asym",
+        "weights_sha256": "f6b1a03af9f30d40f199ae2027a5883419bbe921f27ff1a18f9bc25e4f79e2c9",
+        "manifest_sha256": "d5acb2467d63eb76d1b15a2729c11cf085aa4db11c241d27ab5d520150658bc1",
+        "frozen_at_utc": "2026-10-16T05:26:10.294110+00:00"
+      },
+      {
+        "model": "tinyllama",
+        "variant": "official_asym",
+        "directory": "artifacts/awq/quality-validation/tinyllama-official_asym",
+        "weights_sha256": "52bb733f1d7982d030a365975aca88d5a01774a7ab39d7b5c51b2355d8153b41",
+        "manifest_sha256": "1e73bf48ed05f07d97c71f9787c123c756286032e31bd728c3b5b0ea0812c6c5",
+        "frozen_at_utc": "2026-10-16T05:27:30.488791+00:00"
+      }
+    ],
+    "controls": [
+      {
+        "model": "qwen3",
+        "report_sha256": "aba32c146cd166f227a64f97aac7d5860ede70d8ca2b62e21b5c763288dcb1d9"
+      },
+      {
+        "model": "tinyllama",
+        "report_sha256": "8c169fa3e5cebffa126555ff39a773cbd65a1f4646a0a3461aa35a8c1bcb1c60"
+      }
+    ],
+    "primary_comparison": "local symmetric versus local asymmetric",
+    "primary_metrics": [
+      "wikitext2 perplexity",
+      "ARC token-normalized accuracy"
+    ],
+    "bootstrap_repeats": 10000,
+    "bootstrap_seed": 939,
+    "no_tuning_after_freeze": true
+  },
+  "freeze_manifest_sha256": "430b44085f74ea1ccb29f88acc81029f1bfef0f710d57e957bb7a566684d8478",
+  "selection": {
+    "salt": "awq-independent-v1:",
+    "order": "ascending SHA256(salt+id); no model output/score used",
+    "wiki": "validation articles >=2048 chars, capped8192; exclude previous Wiki titles",
+    "cmrc": "128..600 char dev context; both model conditional windows fit2048; one question/context",
+    "arc": "384 test questions, original labels/options",
+    "dedup": "Exclude IDs, normalized exact context/text/question and normalized Wiki titles across core eval/calibration and diagnostic holdout"
+  },
+  "limitations": [
+    "Custom subset, not official full benchmark",
+    "Exact dedup does not rule out near duplicates or pretraining contamination",
+    "Same public dataset families; not out-of-domain validation",
+    "No calibration/tuning allowed on this set"
+  ]
+}

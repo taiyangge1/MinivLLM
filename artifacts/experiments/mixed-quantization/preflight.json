@@ -1,0 +1,17 @@
+{
+  "complete": true,
+  "actual_blocks": 448,
+  "memory": {
+    "activation_reserve_bytes": 536870912,
+    "graph_reserve_bytes": 67108864,
+    "checkpoint_load_peak_bytes": 4256666624,
+    "gpu_total_bytes": 8585216000,
+    "budget_bytes": 8155955200,
+    "kv_blocks": 448,
+    "kv_bytes": 1644167168,
+    "allocated_after_init_bytes": 5917896704,
+    "model_weight_bytes": 4255064064,
+    "weight_quantization": null,
+    "visual_weight_bytes": 813914112
+  }
+}

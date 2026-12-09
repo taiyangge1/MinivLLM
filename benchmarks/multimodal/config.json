@@ -1,0 +1,33 @@
+{
+  "protocol": "qwen3-vl-single-image-v2",
+  "model": "artifacts/models/Qwen3-VL-2B-Instruct",
+  "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+  "engine": {
+    "dtype": "float16",
+    "max_model_length": 1024,
+    "block_size": 32,
+    "max_image_pixels": 200704,
+    "min_image_pixels": 1024,
+    "gpu_memory_utilization": 0.85
+  },
+  "validation": {
+    "relative_l2_budget": 0.005,
+    "teacher_forced_steps": 8,
+    "require_fixed_history_argmax": true,
+    "require_greedy_generation_match": true,
+    "require_positions_equal": true,
+    "require_visual_features_bitwise": true
+  },
+  "performance": {
+    "generation_tokens": 32,
+    "warmup_runs": 1,
+    "repeats": 3,
+    "temperature": 0,
+    "ignore_eos": true
+  },
+  "reference": {
+    "text_attention": "sdpa",
+    "vision_attention": "sdpa",
+    "eager_comparison": "retained as diagnostic; v1 eager strict budget was not passed"
+  }
+}

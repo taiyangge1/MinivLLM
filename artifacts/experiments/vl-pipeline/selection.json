@@ -1,0 +1,35 @@
+{
+  "chunk": 128,
+  "budget": 512,
+  "sweep_candidate": [
+    256,
+    512
+  ],
+  "confirmation": {
+    "baseline": {
+      "requests": 816,
+      "output_tokens": 13056,
+      "seconds": 108.27436380984727,
+      "tokens_per_second": 120.58256027187657,
+      "requests_per_second": 7.536410016992286,
+      "ttft_median_ms": 317.4217449850403,
+      "ttft_subset_p95_ms": 342.35613798955455,
+      "tpot_median_ms": 13.610568064420173,
+      "peak_allocated_mib": 3071.798828125
+    },
+    "candidate": {
+      "requests": 816,
+      "output_tokens": 13056,
+      "seconds": 108.92874459945597,
+      "tokens_per_second": 119.85817010935428,
+      "requests_per_second": 7.491135631834642,
+      "ttft_median_ms": 246.88942049397156,
+      "ttft_subset_p95_ms": 331.4706600503996,
+      "tpot_median_ms": 15.06619353312999,
+      "peak_allocated_mib": 3071.76416015625
+    }
+  },
+  "accepted": false,
+  "criterion": "Same-engine full-subset ABBA: throughput at least99% baseline, TPOT at most103%, and either throughput at least103% or TTFT at most90%. Otherwise retain128/512. Descriptive engineering guard, not a statistical equivalence test.",
+  "sweep_source_sha256": "09f7acf65bcba0c6866d5888825ff4bb5aad585a42501164daa1ebbc0e7954dc"
+}

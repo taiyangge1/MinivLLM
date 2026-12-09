@@ -1,0 +1,105 @@
+=== PAGE 1 ===
+ 
+1
+CIE6007 Project Guidelines, 2026-27 Term 1 
+Due: Please follow the Blackboard Announcement 
+ 
+1. Background 
+Through this project, we wish you can explore some machine learning algorithms or 
+applications outside the class. Given the basic concepts learned, the ability of self-
+learning and applying theories to practical problems is very important if you are going 
+to work in related fields in the future. 
+ 
+The project should be done independently, i.e. no collaboration. 
+ 
+2. Topic 
+Any topic on machine learning algorithms is OK. You can: 
+• Read some machine learning papers, implement their algorithms and evaluate 
+& analyze their performance through practical problems that interest you. 
+• Apply machine learning algorithms to your research areas, and analyze why 
+they are successful/not successful on your datasets. Sometimes you need to 
+modify the algorithms to better fit your applications, and it is interesting to see 
+how and why you do such modifications. 
+• Test your new ideas to improve existing machine learning algorithms. The ideas 
+may not work so well, but we may consider them as good tries if they are non-
+trivial and you understand why they don’t work well through theoretical and 
+experimental analysis. 
+ 
+The project could be based on your previous research works (e.g. published papers), 
+but it should not be a replication of contents/experiments. 
+ 
+You are welcomed to discuss the project with the instructor or teaching assistants. 
+ 
+3. Submission 
+You should submit a project report with the following requirements via Blackboard 
+before the deadline. Late submissions are not allowed. 
+• Main contents 
+- 
+Introduction (especially the motivation/objective), methods/algorithms, 
+experimental results, and conclusions. 
+
+=== PAGE 2 ===
+ 
+2
+- 
+No more than 4 pages (excluding figures and tables), double-column, font 
+size equal or larger than 10. You may refer to the styles of some conference 
+papers, e.g. CVPR, ICIP. 
+• Paste your core code with comments/explanations into several additional 
+supplementary pages. 
+• Format the report as an A4-size PDF file, clearly indicate your name and student 
+number. 
+ 
+4. Assessment 
+Your report will mainly be graded based on three aspects. 
+• Technical soundness 
+- 
+Experimental evaluation: We will not give you high scores because of a 99.9% 
+classification accuracy. Instead, we will focus on how you design different 
+experiments to evaluate different aspects of the algorithms, and whether the 
+results make sense.  
+- 
+Analysis: It is very important to tell why you get such results. Are there any 
+theoretical insights? What are your conclusions? What are the motivations 
+of choosing the particular algorithms? 
+• Writing quality 
+- 
+Is the report clear, concise, well organized and grammatically correct? Does 
+it effectively communicate contents such as motivations, methods and 
+experimental results? 
+• Novelty 
+- 
+It would be a plus if your project has novelty (proposing new algorithms, 
+improving existing algorithms, or applying algorithms to applications in 
+novel ways). However, projects without much novelty may still get high 
+scores if they have good experimental evaluations and analysis. 
+ 
+You should make references/acknowledgements for contents from existing works 
+(including yours) or AI tools. Reports without proper acknowledgements shall be 
+regarded as plagiarism and given zero marks. 
+5. Examples 
+You are encouraged to propose some topics by yourselves. However, some examples 
+are also provided here for your reference. 
+• Comparison of different machine learning algorithms. You have learned 
+different machine learning algorithms in this course. Choose a few (e.g. SVM, 
+neural networks) to evaluate their performance on different datasets and analyze 
+why they behave differently. You can find some datasets from this repository: 
+http://archive.ics.uci.edu/ml/ 
+• Comparison of density estimation methods. You have learned parametric and 
+non-parametric density estimation methods. Choose a few (e.g. Gaussian 
+
+=== PAGE 3 ===
+ 
+3
+mixtures, Parzen window) for comparison. You may change the complexity of 
+datasets, numbers of training samples, and dimensionality of feature spaces. 
+Study both simulated and real datasets. 
+• Compare ML parameter estimation and Bayesian estimation for both simulated 
+and real datasets. You may focus on classification or regression. 
+• Based on real datasets, perform experimental evaluation on neural networks by 
+choosing different network structures, activation functions, training strategies, 
+and preprocessing techniques. 
+• Choose different kernels for SVM and compare their classification performance 
+on real datasets. Can you find a way to automatically choose a proper kernel for 
+a particular dataset? 
+ 

@@ -1,0 +1,115 @@
+{
+  "records": [
+    {
+      "id": "chart",
+      "optimize_inputs": false,
+      "max_logit_l2": 0.003713032230734825,
+      "argmax_equal": true
+    },
+    {
+      "id": "chart",
+      "optimize_inputs": true,
+      "max_logit_l2": 0.003713032230734825,
+      "argmax_equal": true
+    },
+    {
+      "id": "chart_red",
+      "optimize_inputs": false,
+      "max_logit_l2": 0.004062661435455084,
+      "argmax_equal": true
+    },
+    {
+      "id": "chart_red",
+      "optimize_inputs": true,
+      "max_logit_l2": 0.004062661435455084,
+      "argmax_equal": true
+    },
+    {
+      "id": "wide",
+      "optimize_inputs": false,
+      "max_logit_l2": 0.006229270249605179,
+      "argmax_equal": true
+    },
+    {
+      "id": "wide",
+      "optimize_inputs": true,
+      "max_logit_l2": 0.006229270249605179,
+      "argmax_equal": true
+    },
+    {
+      "id": "tall",
+      "optimize_inputs": false,
+      "max_logit_l2": 0.0027776083443313837,
+      "argmax_equal": true
+    },
+    {
+      "id": "tall",
+      "optimize_inputs": true,
+      "max_logit_l2": 0.0027776083443313837,
+      "argmax_equal": true
+    },
+    {
+      "id": "text",
+      "optimize_inputs": false,
+      "max_logit_l2": 0.00419727573171258,
+      "argmax_equal": true
+    },
+    {
+      "id": "text",
+      "optimize_inputs": true,
+      "max_logit_l2": 0.00419727573171258,
+      "argmax_equal": true
+    }
+  ],
+  "input_optimization_bitwise_equal": true,
+  "baseline_hf_strict_failures_retained": [
+    {
+      "id": "wide",
+      "optimize_inputs": false,
+      "max_logit_l2": 0.006229270249605179,
+      "argmax_equal": true
+    },
+    {
+      "id": "wide",
+      "optimize_inputs": true,
+      "max_logit_l2": 0.006229270249605179,
+      "argmax_equal": true
+    }
+  ],
+  "schema_version": 1,
+  "metadata": {
+    "created_at_utc": "2026-10-17T16:42:27.467859+00:00",
+    "git_commit": "bda3e2e2824acf6b59decc7234ce7a8a111b931b",
+    "git_dirty": true,
+    "source_sha256": "d6c894f8d4b44c4ac742864816a00224cc5d89a92c72acf8963a1bcacb54faa7",
+    "python": "3.11.16",
+    "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "packages": {
+      "torch": "2.9.1",
+      "triton": "3.5.1",
+      "transformers": "4.57.3",
+      "safetensors": "0.7.0",
+      "huggingface-hub": "0.36.0",
+      "vllm": null
+    },
+    "cuda_runtime": "12.8",
+    "cuda_driver": "595.97",
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_memory_bytes": 8585216000,
+        "compute_capability": [
+          8,
+          9
+        ]
+      }
+    ],
+    "model": null,
+    "command": [
+      "/tmp/minivllm-vl-pipeline/check_hf_inputs.py"
+    ]
+  },
+  "engine_config": {},
+  "workload": {},
+  "measurement": {}
+}

@@ -209,3 +209,13 @@ __marimo__/
 
 # Local validation environment
 .venv-check/
+
+# Locally calibrated packed model artifacts (reproducible, large)
+/artifacts/awq/
+/artifacts/models/
+
+# Local GPU profiler captures (summaries retained in consolidated reports)
+/artifacts/profiles/
+
+# Isolated multimodal reference tensors and local diagnostics
+/artifacts/multimodal/

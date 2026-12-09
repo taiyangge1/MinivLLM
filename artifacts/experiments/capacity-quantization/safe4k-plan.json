@@ -1,0 +1,12 @@
+{
+  "variants": [
+    "awq",
+    "awq_kivi4"
+  ],
+  "profiles": "4096",
+  "requests": 16,
+  "output_tokens": 512,
+  "script": "\"\"\"Predeclared strong AWQ baseline: same16 requests, memory-aware admission.\"\"\"\nimport json,math,sys\nfrom pathlib import Path\nimport torch\nfrom benchmarks.multimodal.benchmark_pipeline import hardware\nfrom benchmarks.multimodal.evaluate_capacity_quantization import frozen_data,WorkCounters,run_batch,summarize\nfrom benchmarks.multimodal.run_quantization import engine_options\nfrom myvllm.multimodal import MultimodalLLM\nfrom myvllm.utils.experiment import ROOT,experiment_report,save_report,source_fingerprint\nv=sys.argv[1];assert v in ['awq','awq_kivi4'];torch.set_num_threads(4)\nb=Path('artifacts/experiments/capacity-quantization');data=frozen_data();fingerprint=source_fingerprint()\nopts=engine_options(v)|dict(max_model_length=8192,max_num_sequences=8,max_cached_blocks=2048,gpu_memory_utilization=.85,max_num_batched_tokens=512,max_prefill_chunk_tokens=128,awq_prefill_optimized=False,awq_prefill_kernel='legacy')\nr=dict(complete=False,variant=v,trials=[],hardware_start=hardware())\nwith MultimodalLLM(ROOT/'artifacts/models/Qwen3-VL-2B-Instruct',**opts) as e:\n c=WorkCounters(e.scheduler);r['warmup']=run_batch(e,c,data['profiles']['1024'][:8],32,180)\n selected=data['profiles']['4096'][:16];need=max(math.ceil((x['prompt_tokens']+512)/32) for x in selected);batch=min(8,e.config['max_cached_blocks']//need)\n r.update(actual_config=dict(e.config),batch=batch,required_blocks_per_request=need)\n for i in range(0,len(selected),batch):\n  t=run_batch(e,c,selected[i:i+batch],512,180);r['trials'].append(t)\n  print('SAFE4K',v,i,t['outcome'],t['seconds'],t['counters'],flush=True)\n  assert t['outcome']=='completed' and t['counters']['preemptions']==0\n r['summary']=summarize(r['trials'])\nassert fingerprint==source_fingerprint();r.update(complete=True,hardware_end=hardware())\nsave_report(b/f'safe4k-{v}.json',experiment_report(r,model=ROOT/'artifacts/models/Qwen3-VL-2B-Instruct',engine_config=opts,workload=dict(prepared_sha256=data['prepared_sha256'],case_ids=[x['id'] for x in selected]),measurement=dict(output_tokens=512,admission='memory-aware',planned_before_regular_results=True)))\n",
+  "script_sha256": "f3cab4a7ce043c369508eba165bca80b975090ff1c9795975153819647f33073",
+  "reason": "Compare combination with pureAWQ under capacity-aware admission, beyond overloaded concurrency8."
+}

@@ -1,0 +1,210 @@
+{
+  "wall_ms": 3391.799914,
+  "gpu_sum_ms": 3074.3832050000906,
+  "stages": {
+    "vl/processor": {
+      "gpu_ms": 0.0,
+      "gpu_events": 0,
+      "kernels": 0,
+      "copies": 0,
+      "wall_ms": 34.213132,
+      "gpu_percent": 0.0
+    },
+    "vl/prefill_step": {
+      "gpu_ms": 0.15158200000000002,
+      "gpu_events": 17,
+      "kernels": 8,
+      "copies": 9,
+      "wall_ms": 2178.8419409999997,
+      "kernel_ms": 0.139166,
+      "copy_ms": 0.012415999999999998,
+      "gpu_percent": 0.004930484910061677
+    },
+    "vl/prefill_pack": {
+      "gpu_ms": 0.7852609999999997,
+      "gpu_events": 342,
+      "kernels": 65,
+      "copies": 277,
+      "wall_ms": 269.49563599999993,
+      "kernel_ms": 0.18633199999999997,
+      "copy_ms": 0.5989289999999998,
+      "gpu_percent": 0.025542066412634352
+    },
+    "vl/vision_transfer_fusion": {
+      "gpu_ms": 1.657526,
+      "gpu_events": 118,
+      "kernels": 86,
+      "copies": 32,
+      "wall_ms": 241.64423700000003,
+      "kernel_ms": 0.258041,
+      "copy_ms": 1.399485,
+      "gpu_percent": 0.05391409884442012
+    },
+    "vl/vision_encoder": {
+      "gpu_ms": 192.36586999999983,
+      "gpu_events": 4814,
+      "kernels": 4315,
+      "copies": 203,
+      "wall_ms": 216.96925,
+      "kernel_ms": 191.50221800000068,
+      "copy_ms": 0.5986719999999998,
+      "memset_ms": 0.26497999999999927,
+      "gpu_percent": 6.257055714041807
+    },
+    "vl/vision_patch": {
+      "gpu_ms": 2.5713269999999997,
+      "gpu_events": 39,
+      "kernels": 32,
+      "copies": 0,
+      "wall_ms": 4.110336,
+      "kernel_ms": 2.5682869999999998,
+      "memset_ms": 0.00304,
+      "gpu_percent": 0.08363716649954583
+    },
+    "vl/prefill_model": {
+      "gpu_ms": 1832.0078050000252,
+      "gpu_events": 14814,
+      "kernels": 13760,
+      "copies": 46,
+      "wall_ms": 1901.2870600000003,
+      "kernel_ms": 1830.960324000006,
+      "copy_ms": 0.08985000000000001,
+      "memset_ms": 0.9576310000000043,
+      "gpu_percent": 59.589442266679676
+    },
+    "vl/decode_step": {
+      "gpu_ms": 15.436731999999985,
+      "gpu_events": 286,
+      "kernels": 132,
+      "copies": 154,
+      "wall_ms": 1156.153847,
+      "kernel_ms": 15.242754000000007,
+      "copy_ms": 0.19397799999999993,
+      "gpu_percent": 0.5021082594679193
+    },
+    "vl/decode_pack": {
+      "gpu_ms": 0.8286829999999987,
+      "gpu_events": 566,
+      "kernels": 104,
+      "copies": 462,
+      "wall_ms": 33.408934,
+      "kernel_ms": 0.17160900000000007,
+      "copy_ms": 0.6570739999999989,
+      "gpu_percent": 0.02695444727424519
+    },
+    "vl/decode_model": {
+      "gpu_ms": 1028.5784190000657,
+      "gpu_events": 35065,
+      "kernels": 34681,
+      "copies": 384,
+      "wall_ms": 1075.3894049999997,
+      "kernel_ms": 1028.1009590000654,
+      "copy_ms": 0.4774599999999995,
+      "gpu_percent": 33.45641549586969
+    }
+  },
+  "unassigned_events": 0,
+  "top_gpu_events": [
+    {
+      "name": "_gemm",
+      "count": 6944,
+      "gpu_ms": 955.8456700000044
+    },
+    {
+      "name": "ampere_fp16_s1688gemm_fp16_128x128_ldg8_f2f_stages_32x1_tn",
+      "count": 1344,
+      "gpu_ms": 771.9035110000005
+    },
+    {
+      "name": "paged_attention_prefill_kernel",
+      "count": 784,
+      "gpu_ms": 376.040711
+    },
+    {
+      "name": "paged_attention_decode_kernel",
+      "count": 2156,
+      "gpu_ms": 191.05818399999993
+    },
+    {
+      "name": "_gemv",
+      "count": 3472,
+      "gpu_ms": 133.54400099999975
+    },
+    {
+      "name": "_dequantize_weight",
+      "count": 1344,
+      "gpu_ms": 129.2157940000003
+    },
+    {
+      "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_f16_s161616gemm_f16_16x16_128x1_tn_align8>(T1::Params)",
+      "count": 48,
+      "gpu_ms": 120.97620900000003
+    },
+    {
+      "name": "ampere_fp16_s1688gemm_fp16_128x128_ldg8_relu_f2f_stages_32x1_tn",
+      "count": 576,
+      "gpu_ms": 120.97362500000008
+    },
+    {
+      "name": "std::enable_if<!T7, void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, (bool)0, (bool)1, (bool)1, (bool)0, (int)6, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const __half>, cublasGemvTensorStridedBatched<const __half>, cublasGemvTensorStridedBatched<__half>, float>>(T13)",
+      "count": 33,
+      "gpu_ms": 82.28970400000001
+    },
+    {
+      "name": "_rotate",
+      "count": 2940,
+      "gpu_ms": 20.706368000000392
+    },
+    {
+      "name": "triton_poi_fused__to_copy_mul_silu_split_0",
+      "count": 2940,
+      "gpu_ms": 20.00040900000074
+    },
+    {
+      "name": "triton_per_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+      "count": 5880,
+      "gpu_ms": 18.62457900000018
+    },
+    {
+      "name": "void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<(int)64, (int)128, (int)128, (int)4, (bool)0, (bool)0, cutlass::half_t, Flash_kernel_traits<(int)64, (int)128, (int)128, (int)4, cutlass::half_t>>, (bool)0, (bool)0, (bool)0, (bool)0, (bool)0, (bool)1, (bool)0, (bool)0>(pytorch_flash::Flash_fwd_params)",
+      "count": 168,
+      "gpu_ms": 17.949523000000003
+    },
+    {
+      "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+      "count": 5985,
+      "gpu_ms": 17.9189709999994
+    },
+    {
+      "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctor_add<c10::Half>, std::array<char *, (unsigned long)3>>(int, T2, T3)",
+      "count": 6262,
+      "gpu_ms": 13.124267000000492
+    },
+    {
+      "name": "ampere_fp16_s1688gemm_fp16_256x64_ldg8_relu_f2f_stages_32x1_tn",
+      "count": 56,
+      "gpu_ms": 11.883862
+    },
+    {
+      "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float>>>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "count": 784,
+      "gpu_ms": 8.414240000000008
+    },
+    {
+      "name": "store_kvcache_kernel",
+      "count": 2940,
+      "gpu_ms": 8.226403999999901
+    },
+    {
+      "name": "void at::native::elementwise_kernel<(int)128, (int)4, void at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase &)::[lambda() (instance 3)]::operator ()() const::[lambda() (instance 10)]::operator ()() const::[lambda(c10::Half) (instance 1)]>(at::TensorIteratorBase &, const T1 &)::[lambda(int) (instance 1)]>(int, T3)",
+      "count": 2079,
+      "gpu_ms": 7.191491000000311
+    },
+    {
+      "name": "ampere_fp16_s16816gemm_fp16_128x64_ldg8_relu_f2f_stages_32x6_tn",
+      "count": 96,
+      "gpu_ms": 6.919054000000004
+    }
+  ],
+  "sqlite_sha256": "cd6396cdf83268eca464bf5c7b251b027511415d3509e1bad5fcf5b961a93aa7"
+}

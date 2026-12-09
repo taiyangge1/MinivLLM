@@ -13,6 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+multimodal = ["Pillow>=10,<13", "torchvision==0.24.1", "accelerate>=1,<2", "transformers>=4.57.3,<5"]
 vllm = ["vllm>=0.15.0"]
 
 [build-system]

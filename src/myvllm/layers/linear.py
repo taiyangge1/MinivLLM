@@ -41,8 +41,32 @@ class LinearBase(nn.Module):
     def weight_loader(self, param, loaded_weights):
         _copy_checked(param, loaded_weights)
 
+    def _linear(self, x, bias):
+        if self.weight is None:
+            from myvllm.layers.rtn import linear
+
+            return linear(
+                x,
+                self.qweight,
+                self.weight_scales,
+                self.weight_group_size,
+                bias,
+                zero_points=getattr(self, "weight_zero_points", None),
+                workspace=getattr(self, "_awq_workspace", None),
+                split_k=getattr(self, "_awq_split_k", 0),
+                vl_prefill=getattr(self, "_awq_vl_prefill", False),
+                prefill_kernel=getattr(self, "_awq_prefill_kernel", False),
+                weight_layout=getattr(self, "_w4_weight_layout", "row"),
+                input_scales=(
+                    None
+                    if getattr(self, "input_scale_fused", False)
+                    else getattr(self, "input_scales", None)
+                ),
+            )
+        return nn.functional.linear(x, self.weight, bias)
+
     def forward(self, x):
-        return nn.functional.linear(x, self.weight, self.bias)
+        return self._linear(x, self.bias)
 
 
 class ReplicatedLinear(LinearBase):
@@ -120,7 +144,7 @@ class RowParallelLinear(LinearBase):
         _copy_checked(param, source)
 
     def forward(self, x):
-        result = nn.functional.linear(x, self.weight, None)
+        result = self._linear(x, None)
         if self.tp_size > 1:
             dist.all_reduce(result, op=dist.ReduceOp.SUM)
         # Adding before all_reduce would multiply this replicated bias by TP size.

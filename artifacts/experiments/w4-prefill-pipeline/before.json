@@ -1,0 +1,29 @@
+{
+  "source_sha256": "db9dc5e4d8c17fed08147d660e589ae87724164e09dce27dd467e6593aa0464d",
+  "files": {
+    "src/myvllm/layers/rtn.py": {
+      "sha256": "42dd1143ed6cec0104242bc6bea8c47ce025ff64e03e0f290446ef67fce9de74"
+    },
+    "src/myvllm/layers/linear.py": {
+      "sha256": "4703c33b610883ad7d44a297a7003fa3c1426f357b19cfd461205c9f1b09b433"
+    },
+    "src/myvllm/multimodal/config.py": {
+      "sha256": "badb88f3a8d9774223cd7c8273b0ace5f6d5ff89b306f18f3979d7149706a11a"
+    },
+    "src/myvllm/multimodal/runner.py": {
+      "sha256": "e6b402d537ccbe64d63d7b5c04186a5dd98c02a2f29e4a0f6ac741efe33edfc1"
+    },
+    "benchmarks/operators/results/w4_prefill.md": {
+      "sha256": "3341306b358c9947c79b7b1c7a372ced941ab4e5b334dfe77e5e24d1fc652f1e"
+    },
+    "benchmarks/operators/results/w4_prefill.json": {
+      "sha256": "49abd0ac8a7ff3e3938f943c89394c485a36d499162e2395ef48a40f6ef4e73a"
+    },
+    "benchmarks/multimodal/results/quantization.md": {
+      "sha256": "b414e03a03ca12ef778384513d60ff25af2d23093123990a062e16ba2c322225"
+    },
+    "benchmarks/multimodal/results/quantization.json": {
+      "sha256": "c6be9197848ea089f6d74875509186696e392e2ff852314517ed59a6a75df255"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # 固定的小规模评测与校准数据
 
-集合版本：`minivllm-small-v1`。仅保留两个 JSONL 数据文件和一个来源清单，约 407 KiB
-数据。它用于比较本项目同一模型在优化／量化前后的变化，是自定义固定子集，**不等于完整
+集合版本：`minivllm-small-v1`。核心集合使用两个 JSONL 数据文件和一个来源清单，约 407 KiB
+数据；另有 AWQ 独立诊断子集，见文末，不改变核心集合的固定样本。它用于比较本项目同一模型在优化／量化前后的变化，是自定义固定子集，**不等于完整
 WikiText、ARC 或 CMRC 的官方成绩**。当前质量计分器及结果见 [优化后基线](../results/README.md)。
 
 | 来源 | 评测 | 校准 | 用途 |
@@ -96,3 +96,18 @@ CMRC 的完整上下文为 195～568 tokens；这些统计不包括 chat 模板�
 - CMRC：Yiming Cui、Ting Liu、Wanxiang Che、Li Xiao、Zhipeng Chen、Wentao Ma、Shijin Wang、Guoping Hu；
   [A Span-Extraction Dataset for Chinese Machine Reading Comprehension](https://aclanthology.org/D19-1600/)。
   按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。
+
+
+## AWQ 独立诊断文本
+
+`awq_validation.jsonl` 另保留 16 条训练划分文本（WikiText/CMRC 各 8），只用于固定量化产物的误差诊断，不参与校准或最终任务计分。`awq_validation_manifest.json` 固定来源 revision、上游 SHA256、抽样与去重规则。排除已有校准/评测的 ID、Wiki 标题及规范化文本/上下文精确重复，未使用测试分数选择记录。此检查不排除近似重复或预训练污染。
+
+重建命令：`uv run --with pyarrow==22.0.0 python scripts/prepare_awq_validation.py`；只将小子集入库，上游文件留在 `/tmp/minivllm-awq-opt/upstream/`。许可、归属与前述同源数据一致，清单逐项保留来源信息。完整模块诊断见 [AWQ 文档](../../docs/awq.md#执行优化与独立诊断)。
+
+## AWQ 冻结候选的独立质量评测集
+
+`awq_independent.jsonl` 与 `awq_independent.manifest.json` 是新增480条独立质量评测，不覆盖核心集合或旧16条训练诊断。来源为同样固定版本的 WikiText-2 validation32篇、ARC-Easy test384题、CMRC dev64个独立上下文。Wiki许可为CC-BY-SA-3.0，ARC/CMRC为CC-BY-SA-4.0；作者、来源链接及许可归属沿用上文和清单中的datasets元数据。
+
+选择发生在两模型的本地/参考非对称候选冻结之后，按固定SHA256排名，排除已有核心评测/校准/诊断ID、规范化正文/问题以及Wiki标题。CMRC为128..600字符且两模型条件窗口均不超过2048token；Wiki保留最多8192字符。它不证明没有近似重复或模型预训练污染。此集合现已用于评测，不能再当作后续调参的未见数据。
+
+校验：`uv run python scripts/prepare_awq_independent.py`。重建需临时 `pyarrow==22.0.0` 和包含四个冻结候选哈希的清单，详见[实验报告](../results/README.md#本地非对称消融与新增独立评测)。公开原数据仍缓存在 `/tmp`，本仓库只保存子集和来源清单。

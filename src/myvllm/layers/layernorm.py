@@ -8,6 +8,7 @@ class RMSNorm(torch.nn.Module):
         super().__init__()
         self.weight = torch.nn.Parameter(gamma.detach().clone())
         self.eps = eps
+        self.register_buffer("output_scales", None, persistent=False)
 
     @property
     def gamma(self):
@@ -19,7 +20,11 @@ class RMSNorm(torch.nn.Module):
         # Accumulate variance in FP32 so FP16 squares cannot overflow.
         values = x.float()
         normalized = values * torch.rsqrt(values.square().mean(-1, keepdim=True) + self.eps)
-        return normalized.to(x.dtype) * self.weight
+        result = normalized.to(x.dtype) * self.weight
+        if self.output_scales is not None:
+            # Retain the original FP16 norm output rounding before AWQ scaling.
+            result = (result.float() * self.output_scales.float()).to(x.dtype)
+        return result
 
     def forward(self, x: torch.Tensor, residual: torch.Tensor | None = None):
         if residual is None:

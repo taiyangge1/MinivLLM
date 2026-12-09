@@ -1,0 +1,48 @@
+{
+  "awq_reconstructed_logit_max_relative_l2": 0.003508740570396185,
+  "vision_patch_equivalence": [
+    {
+      "id": "coco-397133",
+      "relative_l2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bitwise_equal": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": "ocr-003a8ae2ef43b901",
+      "relative_l2": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bitwise_equal": [
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "kivi4": {
+    "attention_rows": 252,
+    "max_relative_l2": 0.0002979791024699807,
+    "compressed_pages": 22,
+    "graph_replays": 21
+  },
+  "kivi2": {
+    "attention_rows": 252,
+    "max_relative_l2": 0.0002979791024699807,
+    "compressed_pages": 22,
+    "graph_replays": 21
+  },
+  "tight_pool_preemptions": 36
+}

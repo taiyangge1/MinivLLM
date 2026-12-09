@@ -1,0 +1,1927 @@
+<title>小显存长图文推理</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+
+<style>
+  :root {
+    --bg: #f3f6f7;
+    --surface: #ffffff;
+    --surface-2: #e9f0f2;
+    --surface-3: #dfe9ec;
+    --ink: #0f1a1f;
+    --muted: #52666e;
+    --line: #cfdadd;
+    --line-strong: #9fb4bb;
+    --accent: #1f5f8b;
+    --accent-2: #0f6b5c;
+    --accent-soft: #dcebf3;
+    --warn: #8a4508;
+    --warn-soft: #f7e9d8;
+    --danger: #a92c24;
+    --danger-soft: #f6dfdc;
+    --code-bg: #e8eef0;
+    --grid: rgba(15, 26, 31, 0.035);
+    --series-weight: #2a78d6;
+    --series-kv: #1baf7a;
+    --series-over: #d03b3b;
+    --font-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", "Noto Sans SC", "SFMono-Regular", Consolas, monospace;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1215;
+      --surface: #121d21;
+      --surface-2: #18272c;
+      --surface-3: #20343a;
+      --ink: #e6f0f2;
+      --muted: #9db1b8;
+      --line: #2c4148;
+      --line-strong: #4c6972;
+      --accent: #6cb6e8;
+      --accent-2: #5fd3b6;
+      --accent-soft: #16333f;
+      --warn: #f0a35e;
+      --warn-soft: #332413;
+      --danger: #f27b72;
+      --danger-soft: #351a18;
+      --code-bg: #0f1b1f;
+      --grid: rgba(230, 240, 242, 0.035);
+      --series-weight: #3987e5;
+      --series-kv: #199e70;
+      --series-over: #d03b3b;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0b1215;
+    --surface: #121d21;
+    --surface-2: #18272c;
+    --surface-3: #20343a;
+    --ink: #e6f0f2;
+    --muted: #9db1b8;
+    --line: #2c4148;
+    --line-strong: #4c6972;
+    --accent: #6cb6e8;
+    --accent-2: #5fd3b6;
+    --accent-soft: #16333f;
+    --warn: #f0a35e;
+    --warn-soft: #332413;
+    --danger: #f27b72;
+    --danger-soft: #351a18;
+    --code-bg: #0f1b1f;
+    --grid: rgba(230, 240, 242, 0.035);
+    --series-weight: #3987e5;
+    --series-kv: #199e70;
+    --series-over: #d03b3b;
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 52px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-block: 36px 88px;
+  }
+
+  .rail {
+    position: sticky;
+    top: 28px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    min-width: 0;
+  }
+
+  .rail-brand {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .rail-brand strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+
+  .rail nav {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--line);
+  }
+
+  .rail nav a {
+    display: block;
+    padding: 7px 0 7px 14px;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+    line-height: 1.45;
+  }
+
+  .rail nav a:hover,
+  .rail nav a:focus-visible {
+    color: var(--ink);
+    border-left-color: var(--accent);
+  }
+
+  .rail-ledger {
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    background: var(--surface);
+    padding: 16px 16px 14px;
+  }
+
+  .rail-ledger dl {
+    margin: 0;
+    display: grid;
+    gap: 13px;
+  }
+
+  .rail-ledger dl > div {
+    display: grid;
+    gap: 2px;
+  }
+
+  .rail-ledger dt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .rail-ledger dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rail-ledger dd span {
+    color: var(--muted);
+    padding-inline: 3px;
+  }
+
+  .rail-ledger .tiny {
+    margin: 14px 0 0;
+    padding-top: 11px;
+    border-top: 1px solid var(--line);
+  }
+
+  .content {
+    min-width: 0;
+  }
+
+  .eyebrow {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.8fr);
+    gap: 44px;
+    align-items: end;
+    padding-bottom: 34px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(2.7rem, 6.2vw, 4.35rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .lede {
+    max-width: 62ch;
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 1.08rem;
+    line-height: 1.78;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    line-height: 1.5;
+  }
+
+  .chip.topic {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent-2);
+    padding: 20px 20px 18px;
+  }
+
+  .project-card .eyebrow {
+    margin-bottom: 14px;
+  }
+
+  .facts {
+    margin: 0;
+    display: grid;
+    gap: 11px;
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .facts dd {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .thesis {
+    margin-top: 38px;
+  }
+
+  .thesis-text {
+    max-width: 74ch;
+    margin: 0;
+    font-size: 1.23rem;
+    line-height: 1.72;
+    text-wrap: pretty;
+  }
+
+  .thesis-text strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 28px;
+  }
+
+  .stat {
+    border-top: 2px solid var(--ink);
+    padding-top: 11px;
+    min-width: 0;
+  }
+
+  .stat-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .stat-value {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 1.18rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-value span {
+    color: var(--muted);
+    padding-inline: 2px;
+  }
+
+  .stat-note {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .section {
+    padding-top: 42px;
+    margin-top: 48px;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 24px;
+  }
+
+  .section-head {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 22px;
+  }
+
+  .section-num {
+    flex: 0 0 auto;
+    padding-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: clamp(1.65rem, 3.5vw, 2.15rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .section-head .eyebrow {
+    margin-bottom: 5px;
+  }
+
+  h3 {
+    margin: 34px 0 12px;
+    font-size: 1.3rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0 0 14px;
+  }
+
+  .prose {
+    max-width: 70ch;
+  }
+
+  .prose p:last-child {
+    margin-bottom: 0;
+  }
+
+  .panel {
+    margin-top: 26px;
+    padding: 24px 26px 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 26px;
+    flex-wrap: wrap;
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .panel-note {
+    max-width: 36ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex: 0 0 auto;
+  }
+
+  .swatch.weight {
+    background: var(--series-weight);
+  }
+
+  .swatch.kv {
+    background: var(--series-kv);
+  }
+
+  .swatch.over {
+    background: repeating-linear-gradient(135deg, var(--series-over) 0 4px, transparent 4px 8px);
+    border: 1px solid var(--series-over);
+  }
+
+  .swatch.budget {
+    border-left: 2px dashed var(--ink);
+    height: 12px;
+    width: 2px;
+  }
+
+  .budget-chart {
+    margin-top: 20px;
+  }
+
+  .budget-row {
+    display: grid;
+    grid-template-columns: 94px minmax(0, 1fr) 108px;
+    gap: 14px;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .budget-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .budget-name small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .budget-track {
+    position: relative;
+    height: 32px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface-2);
+  }
+
+  .budget-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
+  .budget-fill.weight {
+    left: 0;
+    background: var(--series-weight);
+  }
+
+  .budget-fill.kv {
+    background: var(--series-kv);
+    border-left: 2px solid var(--surface);
+  }
+
+  .budget-fill.over {
+    z-index: 2;
+    background: repeating-linear-gradient(135deg, var(--series-over) 0 5px, transparent 5px 10px);
+    border-left: 2px solid var(--series-over);
+    border-right: 2px solid var(--series-over);
+  }
+
+  .budget-budgetline {
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    z-index: 3;
+    border-left: 2px dashed var(--ink);
+    opacity: 0.72;
+  }
+
+  .budget-total {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .budget-total strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .budget-total small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .budget-total small.bad {
+    color: var(--danger);
+  }
+
+  .budget-total small.good {
+    color: var(--accent-2);
+  }
+
+  .budget-detail {
+    margin: 2px 0 0 108px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .budget-axis {
+    display: flex;
+    justify-content: space-between;
+    margin: 7px 122px 0 108px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .figure {
+    margin: 24px 0 20px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .figure a {
+    display: block;
+  }
+
+  .figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #ffffff;
+  }
+
+  .figure figcaption {
+    padding: 10px 3px 2px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.65;
+  }
+
+  .fig-label {
+    margin-right: 6px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .fig-tall img {
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  .figure-steps {
+    display: grid;
+    grid-template-columns: minmax(210px, 320px) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    margin-top: 8px;
+  }
+
+  .figure-steps .figure {
+    margin-top: 4px;
+  }
+
+  .step-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .step-list li {
+    position: relative;
+    padding-left: 42px;
+    margin-bottom: 17px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .step-list li:last-child {
+    margin-bottom: 0;
+  }
+
+  .step-list li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
+  .step-list strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+  }
+
+  .mini-card {
+    padding: 18px 18px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .mini-label {
+    margin-bottom: 6px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .mini-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.68;
+    color: var(--muted);
+  }
+
+  .mini-card p + p {
+    margin-top: 7px;
+  }
+
+  .formula {
+    margin: 16px 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    border-left: 2px solid var(--accent-2);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: nowrap;
+  }
+
+  .callout {
+    margin: 22px 0;
+    padding: 16px 18px;
+    border-left: 3px solid var(--accent);
+    background: var(--surface-2);
+  }
+
+  .callout.warn {
+    border-left-color: var(--warn);
+    background: var(--warn-soft);
+  }
+
+  .callout.danger {
+    border-left-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .callout .label {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .callout p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+  }
+
+  .callout p + p {
+    margin-top: 7px;
+  }
+
+  .tbl-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 16px 0 20px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  caption {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-align: left;
+  }
+
+  th {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  td.num,
+  th.num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  td strong {
+    font-weight: 600;
+  }
+
+  .row-highlight td {
+    background: var(--accent-soft);
+  }
+
+  .sticky-first th:first-child,
+  .sticky-first td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+
+  .sticky-first thead th:first-child {
+    background: var(--surface-2);
+  }
+
+  .sticky-first .row-highlight td:first-child {
+    background: var(--accent-soft);
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  .topic {
+    margin-top: 34px;
+    padding-top: 26px;
+    border-top: 1px dashed var(--line-strong);
+  }
+
+  .topic-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .topic-head h3 {
+    margin: 0;
+  }
+
+  .topic-lead {
+    max-width: 70ch;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .preempt-flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin: 18px 0 6px;
+  }
+
+  .preempt-flow .step {
+    position: relative;
+    min-width: 0;
+    padding: 11px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .preempt-flow .step strong {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .preempt-flow .step:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    right: -10px;
+    z-index: 2;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--bg);
+    padding-inline: 1px;
+  }
+
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0 6px;
+  }
+
+  .evidence {
+    padding: 13px 14px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--accent);
+    min-width: 0;
+  }
+
+  .evidence strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .evidence span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  .pitch {
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: pitch;
+  }
+
+  .pitch li {
+    position: relative;
+    padding-left: 50px;
+    margin-bottom: 19px;
+    max-width: 72ch;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .pitch li:last-child {
+    margin-bottom: 0;
+  }
+
+  .pitch li::before {
+    counter-increment: pitch;
+    content: counter(pitch);
+    position: absolute;
+    left: 0;
+    top: -4px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 1.55rem;
+    line-height: 1;
+  }
+
+  .pitch strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+    margin-top: 16px;
+  }
+
+  .role {
+    padding-left: 14px;
+    border-left: 2px solid var(--accent-2);
+  }
+
+  .role strong {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .role p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .read-list {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: read;
+  }
+
+  .read-list li {
+    position: relative;
+    padding-left: 34px;
+    margin-bottom: 9px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .read-list li::before {
+    counter-increment: read;
+    content: counter(read) ".";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .read-list strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  pre {
+    margin: 14px 0 20px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    border-left: 3px solid var(--accent);
+    background: var(--code-bg);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  code {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--code-bg);
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  pre code {
+    padding: 0;
+    background: transparent;
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+
+  .term-table td:first-child {
+    width: 28%;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .footer {
+    margin-top: 54px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-strong);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.75;
+  }
+
+  .footer p {
+    margin: 0 0 6px;
+  }
+
+  .tiny {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.65;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 920px) {
+    .page {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+      padding-block: 24px 64px;
+    }
+
+    .rail {
+      position: static;
+      gap: 16px;
+    }
+
+    .rail nav {
+      flex-direction: row;
+      overflow-x: auto;
+      border-left: 0;
+      border-bottom: 1px solid var(--line);
+      gap: 4px;
+      padding-bottom: 6px;
+    }
+
+    .rail nav a {
+      flex: 0 0 auto;
+      margin-left: 0;
+      padding: 6px 9px;
+      border-left: 0;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .rail nav a:hover,
+    .rail nav a:focus-visible {
+      border-left-color: transparent;
+      border-bottom-color: var(--accent);
+    }
+
+    .rail-ledger {
+      display: none;
+    }
+
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .project-card {
+      max-width: 520px;
+    }
+
+    .figure-steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .fig-tall img {
+      max-width: 300px;
+    }
+
+    .two-col,
+    .role-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .evidence-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .preempt-flow {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 9px;
+    }
+
+    .preempt-flow .step:nth-child(2)::after {
+      content: "↓";
+      top: auto;
+      right: auto;
+      left: 50%;
+      bottom: -16px;
+      transform: translateX(-50%);
+    }
+
+    .preempt-flow .step:nth-child(3)::after {
+      content: "↓";
+      top: auto;
+      right: auto;
+      left: 50%;
+      bottom: -16px;
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .hero h1 {
+      font-size: 2.5rem;
+    }
+
+    .stat-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .budget-row {
+      grid-template-columns: minmax(0, 1fr) 80px;
+      gap: 6px 10px;
+    }
+
+    .budget-name {
+      grid-column: 1 / -1;
+    }
+
+    .budget-total {
+      grid-column: 1 / -1;
+      text-align: left;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .budget-total strong,
+    .budget-total small {
+      display: inline;
+    }
+
+    .budget-detail {
+      margin-left: 0;
+    }
+
+    .budget-axis {
+      margin: 6px 0 0;
+    }
+
+    .evidence-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .preempt-flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .preempt-flow .step:not(:last-child)::after,
+    .preempt-flow .step:nth-child(2)::after,
+    .preempt-flow .step:nth-child(3)::after {
+      content: "↓";
+      top: auto;
+      right: auto;
+      left: 50%;
+      bottom: -15px;
+      transform: translateX(-50%);
+    }
+
+    .panel {
+      padding: 18px 16px;
+    }
+
+    .figure {
+      padding: 7px;
+    }
+
+    th,
+    td {
+      padding: 8px 9px;
+    }
+  }
+</style>
+
+<div class="page">
+  <aside class="rail">
+    <div class="rail-brand">
+      <strong>MiniVLLM</strong>
+      组内入门 · Final Project
+    </div>
+    <nav aria-label="本页目录">
+      <a href="#tldr">一句话与账本</a>
+      <a href="#engine">01 · 引擎</a>
+      <a href="#forward">02 · 前向</a>
+      <a href="#topics">03 · 三个主题</a>
+      <a href="#pitch">04 · 5 句话</a>
+      <a href="#start">05 · 上手</a>
+    </nav>
+    <div class="rail-ledger">
+      <p class="eyebrow">容量账本</p>
+      <dl>
+        <div>
+          <dt>权重</dt>
+          <dd>4,058 <span>→</span> 2,064 <span>MiB</span></dd>
+        </div>
+        <div>
+          <dt>KV</dt>
+          <dd>1,568 <span>→</span> 574 <span>MiB</span></dd>
+        </div>
+        <div>
+          <dt>KV 槽位</dt>
+          <dd>10,400 <span>→</span> 65,536</dd>
+        </div>
+      </dl>
+      <p class="tiny">权重 / KV 为 448 页等容量口径；槽位为 85% 预算容量口径。</p>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="hero" id="top">
+      <div>
+        <p class="eyebrow">MiniVLLM · 给第一次接触项目的队友</p>
+        <h1>小显存上的<br><em>长图文推理</em></h1>
+        <p class="lede">8 GB 显卡跑 32K 长图文，先撞上的不是算力，是容量。这个页面先用两张图讲清楚请求怎么走、优化落在哪，再用三组数据讲清楚我们做了什么、结果怎么读。</p>
+        <div class="hero-meta">
+          <span class="chip">5 分钟读懂</span>
+          <span class="chip">15 分钟上手</span>
+          <span class="chip">RTX 4060 Laptop · 8 GB</span>
+          <span class="chip">Qwen3-VL-2B-Instruct</span>
+        </div>
+      </div>
+      <aside class="project-card">
+        <p class="eyebrow">项目名片</p>
+        <dl class="facts">
+          <div><dt>模型</dt><dd>Qwen3-VL-2B-Instruct</dd></div>
+          <div><dt>硬件</dt><dd>RTX 4060 Laptop · 8 GB</dd></div>
+          <div><dt>方法</dt><dd>AWQ W4A16 + KIVI4</dd></div>
+          <div><dt>结果</dt><dd>32K 可运行 · 65,536 KV 槽位</dd></div>
+          <div><dt>代价</dt><dd>常规场景不一定更快</dd></div>
+        </dl>
+        <p class="tiny" style="margin-top:14px;padding-top:11px;border-top:1px solid var(--line)">当前实验是“单图 + 长文本”；视觉塔与 merger 保持 FP16。</p>
+      </aside>
+    </header>
+
+    <section class="thesis" id="tldr">
+      <p class="eyebrow">一句话主线</p>
+      <p class="thesis-text">8 GB 卡上，长图文先撞显存容量墙；<strong>AWQ 压权重、KIVI 压 KV</strong>，组合把 KV 槽位从 10,400 提到 65,536，让 32K 从“初始化拒绝”变成“可运行”。但组合不是全面加速：常规场景，纯 AWQ 往往更合适。</p>
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-label">权重显存</span>
+          <span class="stat-value">4,058 <span>→</span> 2,064 <span>MiB</span></span>
+          <span class="stat-note">AWQ W4A16，文本解码器</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">KV 显存</span>
+          <span class="stat-value">1,568 <span>→</span> 574 <span>MiB</span></span>
+          <span class="stat-note">KIVI4，448 页等容量口径；2.73×</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">KV 槽位</span>
+          <span class="stat-value">10,400 <span>→</span> 65,536</span>
+          <span class="stat-note">85% 预算；组合为 2,048 页协议上限</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel budget" aria-labelledby="budget-title">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">先把账算清楚</p>
+          <h2 id="budget-title">32K 请求的显存账本</h2>
+        </div>
+        <p class="panel-note">同一张 8 GB 卡，85% 预算约 6,963 MiB。下面是粗略账本，不含激活、视觉编码与显存碎片。</p>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <span><i class="swatch weight"></i>权重</span>
+        <span><i class="swatch kv"></i>KV</span>
+        <span><i class="swatch over"></i>超出预算</span>
+        <span><i class="swatch budget"></i>预算线 6,963 MiB</span>
+      </div>
+
+      <div class="budget-chart" role="img" aria-label="32K 请求的显存账本。FP16：权重 4058 MiB，KV 3584 MiB，合计 7642 MiB，超出 6963 MiB 预算 679 MiB。AWQ 加 KIVI4：权重 2064 MiB，KV 1312 MiB，合计 3376 MiB，余量 3587 MiB。">
+        <div class="budget-row">
+          <div class="budget-name">FP16<small>32K 请求</small></div>
+          <div class="budget-track">
+            <div class="budget-fill weight" style="width:50.73%"></div>
+            <div class="budget-fill kv" style="left:50.73%;width:44.80%"></div>
+            <div class="budget-fill over" style="left:87.04%;width:8.49%"></div>
+            <div class="budget-budgetline" style="left:87.04%"></div>
+          </div>
+          <div class="budget-total"><strong>7,642</strong><small>MiB</small><small class="bad">超 679 MiB</small></div>
+        </div>
+        <p class="budget-detail">权重 4,058 · KV 3,584 · 合计 7,642 MiB</p>
+
+        <div class="budget-row">
+          <div class="budget-name">AWQ + KIVI4<small>32K 请求</small></div>
+          <div class="budget-track">
+            <div class="budget-fill weight" style="width:25.80%"></div>
+            <div class="budget-fill kv" style="left:25.80%;width:16.40%"></div>
+            <div class="budget-budgetline" style="left:87.04%"></div>
+          </div>
+          <div class="budget-total"><strong>3,376</strong><small>MiB</small><small class="good">余 3,587 MiB</small></div>
+        </div>
+        <p class="budget-detail">权重 2,064 · KV 1,312 · 合计 3,376 MiB</p>
+
+        <div class="budget-axis" aria-hidden="true">
+          <span>0</span><span>2,000</span><span>4,000</span><span>6,000</span><span>8,000 MiB</span>
+        </div>
+      </div>
+      <p class="tiny" style="margin-top:14px">KV 3,584 MiB = 32K × 112 KiB；组合 KV 1,312 MiB = 32K × 41 KiB，按 448 页实验的每 token 平均成本估算。32K 的“可运行”只证明容量够，不代表长文质量已经评测。</p>
+    </section>
+
+    <section class="section" id="engine">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <div>
+          <p class="eyebrow">背景</p>
+          <h2>MiniVLLM 是什么，一次请求怎么走</h2>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>MiniVLLM 是一个面向教学与实验的轻量推理引擎，目标是在 8 GB 消费级显卡上跑通“长上下文 + 多模态”的完整闭环，不是复刻生产级 vLLM。代码约 8.5k 行，测试 47 个文件；分页 KV、分块 prefill、连续批处理、CUDA Graph、AWQ/KIVI、Qwen3-VL 多模态接入都已经跑通。</p>
+        <p>为什么自己写？因为要能改调度器、block table 和 Triton 内核，才能做“同容量、同负载”的对照实验。后面所有数字可信的前提，是这些路径都在我们自己的引擎里。</p>
+      </div>
+
+      <div class="figure-steps">
+        <figure class="figure fig-tall">
+          <a href="figs/fig1-request-flow.png" target="_blank" rel="noopener">
+            <img src="figs/fig1-request-flow.png" alt="MiniVLLM 请求生命周期流程图：用户请求进入 Tokenizer，编码为 token ID；LLMEngine 创建请求交给 Scheduler；Scheduler 选择本轮请求；ModelRunner 执行前向；Sampler 选下一个 token；Scheduler 追加 token 并判断是否结束；未结束则回到 Scheduler；结束后 LLMEngine 汇总，Tokenizer 解码，输出回答。KV Cache 与 ModelRunner 之间读写历史 K/V。">
+          </a>
+          <figcaption><span class="fig-label">图 1</span>一次请求在 MiniVLLM 中的生命周期。点击查看原图。</figcaption>
+        </figure>
+
+        <ol class="step-list">
+          <li><strong>请求进来</strong>纯文本，或“一张图 + 一段长文本”。当前实验每个请求一张图。</li>
+          <li><strong>Tokenizer / Processor</strong>文本切成 token；图片先过视觉编码器与 merger，变成视觉 token，再和文本 token 拼在一起。</li>
+          <li><strong>LLMEngine / Scheduler</strong>请求入队、准入、组批；长输入用 chunked prefill 按 token 预算分块推进。</li>
+          <li><strong>BlockManager</strong>KV 不是一整块，而是固定大小的物理页；block table 把逻辑块映射到物理页，写入位置 = block_id × block_size + offset。</li>
+          <li><strong>ModelRunner</strong>逐层执行前向；attention 读分页 KV；采样在 rank 0 完成。</li>
+          <li><strong>Sampler / 汇总</strong>选出下一个 token，追加到序列，判断 EOS 或长度上限；没结束就回到调度器，结束后汇总并流式返回。</li>
+        </ol>
+      </div>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <div class="mini-label">Prefill</div>
+          <p>把输入 prompt 一次（或分块）算完，产出首 token 和这一段的 KV。长文本的 prefill 可以分块，中间块只写 KV，不产生 token。</p>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">Decode</div>
+          <p>每步只算 1 个新 token，但 attention 要读全部历史 KV。上下文越长，decode 每步读的 KV 越多；这就是长文本的主要代价。</p>
+        </div>
+      </div>
+
+      <div class="formula">112 KiB/token = 28 层 × 2（K 和 V）× 8 个 KV head × 128 维 × 2 字节</div>
+      <p class="tiny">Qwen3-VL-2B 的文本解码器是 28 层、16 个 attention head、8 个 KV head、head_dim 128。按 FP16 存，每 token 的 KV 约 112 KiB；32K 就是 3.5 GiB。</p>
+
+      <div class="callout">
+        <span class="label">一句话 takeaway</span>
+        <p>长文本的代价不在 prefill 这一次性阶段，而在 decode 每步都要读全部历史 KV。分页 KV 让这些历史可以放在不连续的物理页里，也让后面的 KIVI 能按页压缩。</p>
+      </div>
+
+      <p class="tiny">图 1 是概念图：实现里 Scheduler 负责组批、token 预算和抢占；LLMEngine 负责请求生命周期、流式输出和汇总。图上的“Scheduler 追加 token、判断是否结束”在代码里由引擎和采样器共同完成。</p>
+    </section>
+
+    <section class="section" id="forward">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <div>
+          <p class="eyebrow">模型结构</p>
+          <h2>Decoder-only 前向，优化只落两处</h2>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>Decoder-only 模型一层接一层地重复两个模块：Masked Self-Attention 和 FFN，每个模块外面有残差和 LayerNorm。对我们的显存问题来说，只有两类内存最重要：<strong>linear 层里的权重</strong>，和 <strong>attention 里的 KV</strong>。AWQ 和 KIVI 正好各管一类。</p>
+      </div>
+
+      <figure class="figure">
+        <a href="figs/fig2-decoder-annotated.png" target="_blank" rel="noopener">
+          <img src="figs/fig2-decoder-annotated.png" alt="Decoder-only 前向结构图，标出四处优化落点：一是 LayerNorm 输入缩放折叠进 RMSNorm；二是 QKV 与输出投影使用 AWQ W4A16；三是 FFN 的 gate、up、down 使用 AWQ W4A16；四是 attention 的 K/V 使用 KIVI4 存储并配合 Triton 分页注意力。">
+        </a>
+        <figcaption><span class="fig-label">图 2</span>在 decoder-only 结构图上补了 4 处红框与箭头：① 输入缩放折叠；② QKV / O 投影；③ FFN 三个投影；④ attention 的 K/V 读取。底图结构同你给的第二张图。</figcaption>
+      </figure>
+
+      <div class="tbl-wrap">
+        <table>
+          <caption>图 2 的 4 处红标，逐个解释</caption>
+          <thead>
+            <tr><th style="width:34px">#</th><th>位置</th><th>做了什么</th><th>关键数字 / 注意</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">①</td>
+              <td>两个 LayerNorm 盒子</td>
+              <td>AWQ 的输入缩放折叠进 RMSNorm，推理时不再单独算一次缩放。</td>
+              <td>只表示“缩放折叠的位置”；<strong>RMSNorm 参数仍然是 FP16</strong>，不是把 Norm 量化了。</td>
+            </tr>
+            <tr>
+              <td class="num">②</td>
+              <td>Q、K、V 投影；输出投影</td>
+              <td>AWQ W4A16：权重存 INT4，计算时反量化到 FP16 做 GEMM/GEMV。</td>
+              <td>文本解码器共 28 层、<strong>112 个线性投影</strong>；权重 4,058 → 2,064 MiB。</td>
+            </tr>
+            <tr>
+              <td class="num">③</td>
+              <td>FFN 的 gate / up / down</td>
+              <td>同样 W4A16；大 prefill 借一个 48 MiB 共享区反量化当前投影，下一个投影覆写。</td>
+              <td>小 M 走融合 GEMV/GEMM；大 M 走 Tensor Core 分块。<strong>视觉塔与 merger 不量化。</strong></td>
+            </tr>
+            <tr>
+              <td class="num">④</td>
+              <td>Masked Self-Attention 里的 K/V</td>
+              <td>KIVI4 存储 KV，Triton 分页注意力边读边反量化；近期 token 留在 FP16 残差窗口。</td>
+              <td>KV 1,568 → 574 MiB（<strong>2.73×</strong>）；4-bit、group=32、残差窗口 64（本轮 Qwen3-VL 口径）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <div class="mini-label">没量化什么</div>
+          <p>视觉编码器与 merger、LayerNorm 参数、残差、Sampler、KV 近期残差窗口都保持 FP16。权重量化只作用于文本解码器。</p>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">省的是常驻显存</div>
+          <p>启动时仍然先加载 FP16 checkpoint，加载峰值不会因为量化而下降；量化省的是加载完成后的常驻权重显存。</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <span class="label">一句话 takeaway</span>
+        <p><strong>权重在 linear，KV 在 attention。</strong>两类量化正好对应 decoder 的两类内存；图 2 的红框是“优化落点”，不是“整个模块都被量化”。</p>
+      </div>
+    </section>
+
+    <section class="section" id="topics">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <div>
+          <p class="eyebrow">课程主题对照</p>
+          <h2>三个主题，一条“问题 → 手段 → 执行”的线</h2>
+        </div>
+      </div>
+
+      <p class="prose">课程要求至少覆盖 3 个主题。我们不是并列讲三块，而是把 <strong>Memory Bottlenecks</strong> 当问题，把 <strong>Quantization</strong> 当手段，把 <strong>GPU/XPU for AI Acceleration</strong> 当执行层。老师问“你们到底覆盖了哪几个主题”时，就按这张表回答。</p>
+
+      <div class="tbl-wrap">
+        <table>
+          <caption>PDF 主题 → 我们的讲法 → 展示的证据</caption>
+          <thead>
+            <tr><th style="width:22%">PDF 中的课程主题</th><th>我们的项目讲什么</th><th>展示的证据</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Memory Bottlenecks</strong></td>
+              <td>权重占用显存，KV Cache 随上下文和并发增长；容量不足会导致抢占和重算。</td>
+              <td>四种配置的缓存容量、抢占次数、重算 token；32K 拒绝 / 完成。</td>
+            </tr>
+            <tr>
+              <td><strong>Quantization</strong></td>
+              <td>AWQ 压缩权重，KIVI 压缩 KV Cache；组合后为长上下文释放空间。</td>
+              <td>FP16、AWQ、KIVI、组合四组对照；32K 请求完成结果；408 条质量子集。</td>
+            </tr>
+            <tr>
+              <td><strong>GPU/XPU for AI Acceleration</strong></td>
+              <td>在 GPU 上实现推理；自写 Triton 注意力内核处理分页缓存，并在读取量化缓存后做反量化计算。</td>
+              <td>一张 GPU 计算流程图；线性层占比、反量化耗时、KIVI 内核优化、端到端吞吐。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="topic" id="memory">
+        <div class="topic-head">
+          <span class="chip topic">Memory Bottlenecks</span>
+          <h3>3.1 不是算不动，是放不下</h3>
+        </div>
+        <p class="topic-lead">FP16 权重 4,058 MiB，32K 的 KV 3,584 MiB，加起来 7,642 MiB；85% 预算只有约 6,963 MiB。超了 679 MiB，所以 FP16 在初始化阶段就主动拒绝，而不是跑到一半 CUDA OOM。</p>
+
+        <div class="tbl-wrap">
+          <table class="sticky-first">
+            <caption>4K 输入 / batch 8 / 512 输出 / 64 条请求；32K 为单请求另测</caption>
+            <thead>
+              <tr>
+                <th>配置</th><th class="num">KV 页</th><th class="num">KV 槽位</th><th class="num">抢占次数</th><th class="num">重算 token</th><th>32K + 512</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>FP16</td><td class="num">325</td><td class="num">10,400</td><td class="num">11,334</td><td class="num">4,125,450</td><td>初始化拒绝</td>
+              </tr>
+              <tr>
+                <td>AWQ</td><td class="num">886</td><td class="num">28,352</td><td class="num">1,456</td><td class="num">977,152</td><td>初始化拒绝</td>
+              </tr>
+              <tr>
+                <td>KIVI4</td><td class="num">965</td><td class="num">30,880</td><td class="num">883</td><td class="num">682,912</td><td>初始化拒绝</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>AWQ + KIVI4</strong></td><td class="num">2,048</td><td class="num">65,536</td><td class="num">0</td><td class="num">0</td><td><strong>完成，59.92 / 60.24 s</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="tiny">“拒绝”是初始化时检查到现有 KV 容量小于完整上下文，运行时主动报告 <code>insufficient_kv_capacity</code>，不是 CUDA OOM。65,536 是 2,048 页协议上限，不是硬件极限。32K 的 59.92 / 60.24 秒是显式预热后的纯文本 / 图文两条请求；首次调用另有 475.51 秒的 JIT 长度特化问题，见文末边界。</p>
+
+        <h4 style="margin:24px 0 6px;font-size:14px">容量不足时，引擎不会直接崩：它先抢占，再重算</h4>
+        <div class="preempt-flow" aria-label="抢占与重算的四步流程">
+          <div class="step"><strong>KV 不够</strong>新请求或 decode 需要更多页</div>
+          <div class="step"><strong>选受害请求</strong>按策略挑一个在跑的请求</div>
+          <div class="step"><strong>释放 KV</strong>保留完整 token 历史，释放物理页</div>
+          <div class="step"><strong>之后重算</strong>重新 prefill 这段历史，再继续 decode</div>
+        </div>
+
+        <div class="callout warn">
+          <span class="label">为什么吞吐会掉</span>
+          <p>FP16 在 4K/b8 主测里发生 11,334 次抢占、4,125,450 个 token 重算；纯 AWQ 仍有 1,456 次、977,152 个 token。组合把两者都降到 0，所以 117.61 tok/s 的收益主要来自“避免重算”，不是“内核普遍更快”。</p>
+        </div>
+      </div>
+
+      <div class="topic" id="quant">
+        <div class="topic-head">
+          <span class="chip topic">Quantization</span>
+          <h3>3.2 一个压权重，一个压 KV</h3>
+        </div>
+        <p class="topic-lead">AWQ 管固定成本（权重），KIVI 管可变成本（KV）。两项叠加，才够 32K 的空间。</p>
+
+        <div class="two-col">
+          <div class="mini-card">
+            <div class="mini-label">AWQ · 压权重</div>
+            <p>激活感知的逐通道缩放：把线性计算写成 <code>(X S⁻¹)(W S)ᵀ</code>，用校准数据搜索更适合低位宽的通道尺度。本模型 group=128、W4A16，文本解码器 112 个线性投影。</p>
+            <p>Qwen3-VL 产物用 64 张真实图片 + 4 条文本校准；输入缩放折叠进 RMSNorm / SiLU，推理时不再单独算。权重 4,058 → 2,064 MiB。</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-label">KIVI · 压 KV</div>
+            <p>K 在页内沿 token 轴分组，V 在 token 内沿特征轴分组；4-bit、group=32，近期 token 留在 FP16 残差窗口（本轮为 64）。</p>
+            <p>分页 KV 让每页可以独立压缩；attention 内核边读边反量化。KV 1,568 → 574 MiB（packed 392 + metadata 98 + residual 84），2.73×。</p>
+          </div>
+        </div>
+
+        <div class="formula">FP16：4,058 MiB 权重 + 1,568 MiB KV　→　AWQ + KIVI4：2,064 + 574 MiB</div>
+        <p class="tiny">上表是 448 页等容量实验的实测值；32K 账本用每 token 平均成本估算，两个口径不要混着引用。</p>
+
+        <h4 style="margin:24px 0 6px;font-size:14px">四组对照：容量过载时，组合最快</h4>
+        <div class="tbl-wrap">
+          <table class="sticky-first">
+            <caption>4K 输入 / batch 8 / 512 输出 / 64 条请求；四方案各自用满 85% 预算</caption>
+            <thead>
+              <tr><th>配置</th><th class="num">吞吐 tok/s</th><th class="num">VQAv2</th><th class="num">TextVQA</th><th class="num">逐 token 一致</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>FP16</td><td class="num">29.02</td><td class="num">75.30</td><td class="num">68.30</td><td class="num">408/408</td></tr>
+              <tr><td>AWQ</td><td class="num">52.52</td><td class="num">71.45</td><td class="num">65.90</td><td class="num">233/408</td></tr>
+              <tr><td>KIVI4</td><td class="num">45.79</td><td class="num">75.95</td><td class="num">67.95</td><td class="num">378/408</td></tr>
+              <tr class="row-highlight"><td><strong>AWQ + KIVI4</strong></td><td class="num"><strong>117.61</strong></td><td class="num">70.95</td><td class="num">65.30</td><td class="num">234/408</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tiny">组合相对“过载纯 AWQ”是 2.24×（117.61 / 52.52），不是相对 FP16 的普遍加速。质量是 408 条真实图文工程子集，不是 VQAv2 / TextVQA 官方全量成绩；AWQ 使 VQAv2 / TextVQA 分别 −3.85 / −2.40 个百分点，KIVI4 为 +0.65 / −0.35，组合为 −4.35 / −3.00。</p>
+
+        <div class="callout danger">
+          <span class="label">反例：把并发降到容量安全线</span>
+          <p>同样 16 条 4K 请求、512 输出，把纯 AWQ 的并发降到安全的 6：<strong>140.21 tok/s</strong>；组合用并发 8：<strong>124.23 tok/s</strong>，组合反而慢 <strong>11.39%</strong>。所以“什么时候用”比“用了多快”更重要。</p>
+        </div>
+
+        <div class="two-col">
+          <div class="mini-card">
+            <div class="mini-label">常规场景</div>
+            <p>容量放得下：优先纯 AWQ。它的吞吐更好，代价是 VQA / OCR 的质量损失；具体是否可接受要看任务。</p>
+          </div>
+          <div class="mini-card">
+            <div class="mini-label">容量受限</div>
+            <p>单请求 32K 放不下，或需要更多并发常驻 KV：用 AWQ + KIVI4。它的价值是“放得下”，不是“全面更快”。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topic" id="gpu">
+        <div class="topic-head">
+          <span class="chip topic">GPU/XPU for AI Acceleration</span>
+          <h3>3.3 压缩后的数据，怎么在 GPU 上算</h3>
+        </div>
+        <p class="topic-lead">量化只负责“存得小”；要计算，GPU 必须把 INT4 解包、反量化。如果先展开成完整 FP16 再算，显存收益就没了；所以反量化要融进 kernel，边读边算。</p>
+
+        <figure class="figure">
+          <a href="figs/fig3-gpu-pipeline.png" target="_blank" rel="noopener">
+            <img src="figs/fig3-gpu-pipeline.png" alt="GPU 计算流程图：CPU Scheduler 做组批、block table、slot mapping；GPU ModelRunner 依次执行 AWQ W4 GEMM/GEMV、Paged Attention、Split-KV Merge、KV Compress 和 Sampler；右侧是 W4 权重、KV packed 数据、FP16 residual 与 48 MiB workspace 的显存布局。">
+          </a>
+          <figcaption><span class="fig-label">图 3</span>一次 decode step 在 GPU 上做什么。CPU 只做控制面，GPU 负责反量化、分页注意力、split-KV 归并和压缩写回。点击查看原图。</figcaption>
+        </figure>
+
+        <div class="tbl-wrap">
+          <table>
+            <caption>图 3 的五张卡片</caption>
+            <thead>
+              <tr><th style="width:34px">#</th><th>阶段</th><th>关键动作</th><th>一句话</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">①</td><td>AWQ W4 GEMM / GEMV</td>
+                <td>packed W4 → unpack nibble → <code>code × scale + min</code> → FP16 GEMM/GEMV；M≤2 走 GEMV，M≥3 走 GEMM；大 prefill 用 48 MiB 共享区。</td>
+                <td>权重是压缩的，计算是 FP16。</td>
+              </tr>
+              <tr>
+                <td class="num">②</td><td>Paged Attention</td>
+                <td>block table 查物理页；按来源选 raw / FP16 residual / packed INT4；反量化 → QKᵀ → online softmax → PV；GQA 做 q_head / n_rep 映射。</td>
+                <td>边读边解压，不展开整张 KV。</td>
+              </tr>
+              <tr>
+                <td class="num">③</td><td>Split-KV Merge</td>
+                <td>长上下文切 256-token 段；每段保存 <code>(m, l, acc)</code>；最后按 online softmax 归并。</td>
+                <td>长序列分段算，结果等价。</td>
+              </tr>
+              <tr>
+                <td class="num">④</td><td>KV Compress</td>
+                <td>完整页离开 FP16 残差窗口后，求 min/max → scale/zero → 每字节打包 2 个 INT4 → 写回 paged KV。</td>
+                <td>新 token 先留 FP16，旧页再压缩。</td>
+              </tr>
+              <tr>
+                <td class="num">⑤</td><td>Sampler（rank 0）</td>
+                <td>logits → next token；追加 token / 判断 EOS；循环回 Scheduler。</td>
+                <td>decode 循环的出口。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="evidence-grid">
+          <div class="evidence">
+            <strong>89.8 / 92.6 / 93.4%</strong>
+            <span>线性层占 GPU 内核时间（FP16 / 对称 AWQ / 非对称 AWQ，Qwen3-1.7B profile）。说明优化线性层有意义；不是 Qwen3-VL-2B 的逐层占比。</span>
+          </div>
+          <div class="evidence">
+            <strong>10.8–11.2 ms</strong>
+            <span>权重反量化耗时 / prefill step（Nsight 时间线）。反量化有成本，所以组合不是“免费加速”。</span>
+          </div>
+          <div class="evidence">
+            <strong>+20.2% / +16.6%</strong>
+            <span>KIVI attention 内核优化（Qwen3-0.6B / TinyLlama-1.1B，1024 token、batch 4、4-bit 微基准）。方向有效，不是 Qwen3-VL-2B 端到端提升。</span>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="label">一句话 takeaway</span>
+          <p>量化把数据变小，Triton 内核把“变小”变成“能算”；但反量化本身有成本，端到端是否更快，取决于容量是不是过载。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitch">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <div>
+          <p class="eyebrow">电梯陈述</p>
+          <h2>5 句话讲完这个项目</h2>
+        </div>
+      </div>
+
+      <ol class="pitch">
+        <li><strong>我们在 8 GB 卡上跑 Qwen3-VL-2B 的长图文推理。</strong>单图 + 长文本，目标是让 32K 上下文能跑起来。</li>
+        <li><strong>32K 放不下。</strong>FP16 权重 4,058 MiB，32K KV 3,584 MiB，合计 7,642 MiB，超过约 6,963 MiB 的 85% 预算。</li>
+        <li><strong>两条量化路线。</strong>AWQ 把权重压到 2,064 MiB；KIVI4 把 KV 压到 574 MiB（2.73×）。</li>
+        <li><strong>组合让 32K 可运行。</strong>KV 槽位从 10,400 提到 65,536；32K + 512 输出预热后 59.92 / 60.24 秒，零抢占、零重算。</li>
+        <li><strong>但组合不是全面加速。</strong>常规容量下，纯 AWQ 安全并发 140.21 tok/s，组合 124.23 tok/s，慢 11.39%。</li>
+      </ol>
+
+      <div class="callout warn">
+        <span class="label">如果只记一句</span>
+        <p>组合的价值是<strong>“放得下”</strong>，不是<strong>“全面加速”</strong>。常规场景优先纯 AWQ；单请求放不下、或需要更多常驻 KV 时，再上组合。</p>
+      </div>
+    </section>
+
+    <section class="section" id="start">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <div>
+          <p class="eyebrow">Onboarding</p>
+          <h2>队友上手清单</h2>
+        </div>
+      </div>
+
+      <h3 style="margin-top:0">先读什么</h3>
+      <ol class="read-list">
+        <li><strong>这份页面</strong>：图 1、图 2、三个主题表，先把“问题 → 手段 → 执行”串起来。</li>
+        <li><strong><code>docs/awq.md</code> / <code>docs/kivi.md</code></strong>：算法、校准口径、实现边界。注意 AWQ 的 32 条文本校准是 Qwen3-0.6B/1.7B/TinyLlama 口径，Qwen3-VL 是 64 图 + 4 文本，不要混用。</li>
+        <li><strong><code>benchmarks/multimodal/results/capacity_quantization.md</code></strong>：容量、抢占、重算、32K、安全并发反例。</li>
+        <li><strong><code>benchmarks/multimodal/results/mixed_quantization.md</code></strong>：448 页等容量对照、408 条质量、显存细分。</li>
+      </ol>
+
+      <h3>代码地图</h3>
+      <div class="tbl-wrap">
+        <table>
+          <caption>从请求到 GPU，按这条路径读</caption>
+          <thead>
+            <tr><th>路径</th><th>看什么</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>src/myvllm/engine/llm_engine.py</code><br><code>scheduler.py</code><br><code>block_manager.py</code></td><td>请求生命周期、组批、token 预算、抢占、分页 KV 分配。</td></tr>
+            <tr><td><code>src/myvllm/engine/model_runner.py</code></td><td>GPU 执行、逐层前向、采样在 rank 0、CUDA Graph 的捕获范围。</td></tr>
+            <tr><td><code>src/myvllm/layers/awq.py</code><br><code>w4_layout.py</code><br><code>linear.py</code></td><td>W4 打包 / 解包、scale、反量化、GEMV/GEMM 分派、48 MiB 共享区。</td></tr>
+            <tr><td><code>src/myvllm/layers/kivi.py</code><br><code>kivi_attention.py</code><br><code>engine/kivi_pages.py</code></td><td>KIVI 的页内分组、残差窗口、分页读取、split-KV 在线 softmax。</td></tr>
+            <tr><td><code>src/myvllm/multimodal/</code></td><td>Qwen3-VL 的视觉编码、merger、Interleaved-MRoPE、视觉 token 拼接。</td></tr>
+            <tr><td><code>tests/</code></td><td>47 个测试文件；CPU CI 不需要 GPU，GPU 回归见 README。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>跑起来</h3>
+      <pre><code>uv sync
+uv run python -m unittest discover -s tests -v
+uv run ruff check .</code></pre>
+      <p class="tiny">CPU 检查不需要 GPU。GPU 回归、参考模型对齐和质量评测的完整命令见 <code>README.md</code>；跑实验前先确认显存里没有别的进程。</p>
+
+      <h3>按角色读</h3>
+      <div class="role-grid">
+        <div class="role"><strong>做 PPT</strong><p>图 1、图 2、三个主题表、两张结果表。每页只留一个结论，数字用本页的表格。</p></div>
+        <div class="role"><strong>做数据</strong><p>3.1 和 3.2，再读两份报告。先分清“容量受限协议”和“448 页等容量协议”。</p></div>
+        <div class="role"><strong>做 GPU 页</strong><p>3.3、图 3、<code>layers/</code> 下的 AWQ / KIVI 实现。讲清楚“解包、反量化、归并”三步。</p></div>
+        <div class="role"><strong>答辩</strong><p>04 的 5 句话 + 下面的“三个不要误解”。边界问题照文末回答，不要临场加码。</p></div>
+      </div>
+
+      <h3>三个不要误解</h3>
+      <div class="callout danger">
+        <span class="label">口径提醒</span>
+        <p><strong>2.24× 不是内核普遍加速。</strong>它是“4K、batch 8、容量过载”下相对纯 AWQ 的端到端吞吐比；纯 AWQ 当时发生了 1,456 次抢占和 977,152 个 token 重算。</p>
+        <p><strong>KIVI 主要省容量，不是省时间。</strong>等容量下 KIVI4 在 batch 1/8 是 FP16 的 0.972 / 0.896 倍；它的价值是让 32K 放得下。</p>
+        <p><strong>AWQ 只压文本解码器。</strong>视觉塔与 merger 保持 FP16；32K 的 65,536 槽位是 2,048 页协议上限，不是硬件极限。</p>
+      </div>
+
+      <h3>术语速查</h3>
+      <div class="tbl-wrap">
+        <table class="term-table">
+          <caption>第一次开会前，把这些词混个脸熟</caption>
+          <thead>
+            <tr><th>术语</th><th>一句话</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>prefill</td><td>把输入 prompt 算完，产出首 token 和这一段 KV；长输入可以分块。</td></tr>
+            <tr><td>decode</td><td>每步只算 1 个新 token，但 attention 要读全部历史 KV。</td></tr>
+            <tr><td>KV Cache</td><td>attention 缓存的历史 K/V，避免 decode 每步重算整个前缀。</td></tr>
+            <tr><td>paged KV</td><td>KV 按固定大小的物理页管理，block table 做逻辑块到物理页的映射。</td></tr>
+            <tr><td>抢占 / 重算</td><td>KV 不够时释放某个请求的 KV，但保留 token 历史；之后重新 prefill。</td></tr>
+            <tr><td>W4A16</td><td>权重 4-bit 存储，激活 / 计算 FP16；不是 INT4 Tensor Core。</td></tr>
+            <tr><td>group size</td><td>量化时一组共享一个 scale 的通道数；AWQ 用 128，KIVI 用 32。</td></tr>
+            <tr><td>残差窗口</td><td>最近若干 token 的 KV 仍存 FP16，不压，用来保质量。</td></tr>
+            <tr><td>split-KV</td><td>长上下文切成多段并行算 attention，再用 online softmax 归并。</td></tr>
+            <tr><td>GQA</td><td>多个 query head 共享一个 KV head；本模型 16 个 Q head、8 个 KV head。</td></tr>
+            <tr><td>TTFT / TPOT</td><td>首 token 时间 / 每输出 token 时间；长上下文主要看 TTFT 和 decode 的 KV 读。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>边界，先记在 PPT 上</h3>
+      <ul class="read-list" style="counter-reset:none">
+        <li style="padding-left:20px">32K 只证明“可运行”，没有做 32K 长文质量评测；质量结论基于 408 条工程子集，不是官方全量。</li>
+        <li style="padding-left:20px">首次 32K 调用 475.51 秒，定位为 block-table 宽度变化触发的 JIT 长度特化；本轮未修复，报告里单列。</li>
+        <li style="padding-left:20px">未测 XPU；GPU 结果是 RTX 4060 Laptop 8 GB、单机、未锁频。</li>
+        <li style="padding-left:20px">FP16 / AWQ / KIVI4 的 32K 是初始化容量拒绝，不是 CUDA OOM；65,536 是协议上限，不是硬件极限。</li>
+        <li style="padding-left:20px">当前实验是单图 + 长文本；多图、视频、HTTP 服务、W4A16 多卡都不在结论范围内。</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <p><strong>数据来源</strong>：<code>docs/MiniVLLM项目技术报告.md</code>；<code>benchmarks/multimodal/results/capacity_quantization.md</code>；<code>benchmarks/multimodal/results/mixed_quantization.md</code>；<code>docs/awq.md</code>；<code>docs/kivi.md</code>。</p>
+      <p><strong>图</strong>：<code>docs/presentation/figs/fig1-request-flow.png</code>、<code>fig2-decoder-annotated.png</code>、<code>fig3-gpu-pipeline.png</code>。图 2 的红框与箭头为本项目补充。</p>
+      <p>最后更新：2026-11-15 · 组内入门版，不是最终答辩稿。</p>
+    </footer>
+  </main>
+</div>

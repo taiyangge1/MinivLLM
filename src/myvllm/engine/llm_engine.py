@@ -90,6 +90,12 @@ class LLMEngine:
                 prefill_aging_steps=config["prefill_aging_steps"],
                 tokenizer=self.tokenizer,
             )
+            if config["kv_cache_quantization"] == "kivi":
+                # Only old pages can be published, so shared prefixes never need
+                # floating residual staging or an in-place lossy transition.
+                self.scheduler.block_manager.prefix_residual_tokens = config[
+                    "kv_cache_residual_tokens"
+                ]
         except Exception:
             self._stop_workers()
             if dist.is_initialized():
@@ -193,7 +199,21 @@ class LLMEngine:
             return [], 0, is_prefill
         count = sum(seq.num_scheduled_tokens for seq in sequences)
         try:
-            tokens = self.model_runner.call("run", sequences, is_prefill)
+            if self.config["kv_cache_quantization"] == "kivi":
+                manager = self.scheduler.block_manager
+                state = {
+                    "active": [
+                        (s.seq_id, s.num_cached_tokens, list(s.block_table))
+                        for s in (*self.scheduler.running, *self.scheduler.waiting)
+                        if s.block_table
+                    ],
+                    "live": [
+                        b.block_id for b in manager.blocks if b.ref_count or b.cache_key is not None
+                    ],
+                }
+                tokens = self.model_runner.call("run", sequences, is_prefill, state)
+            else:
+                tokens = self.model_runner.call("run", sequences, is_prefill)
             self.scheduler.postprocess(sequences, tokens)
         except Exception:
             # A failed GPU step can leave partially written KV: prohibit further

@@ -1,0 +1,4 @@
+{
+  "valid": false,
+  "reason": "max_cached_blocks was a cap, not guaranteed allocation: float allocated325 while requesting512; long batch8 could encounter preemption. All v1 timing and quality excluded from final paired comparison; no completed KIVI runs."
+}

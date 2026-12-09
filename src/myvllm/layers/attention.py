@@ -130,6 +130,8 @@ def flash_attention_varlen_kernel(
     head_dim: tl.constexpr,
     BLOCK_M: tl.constexpr,
     BLOCK_N: tl.constexpr,
+    OutputScale=None,
+    SCALE_OUTPUT: tl.constexpr = False,
 ):
     """prefill 的 flash attention：一次算一条序列的一段 query 行。
 
@@ -247,6 +249,9 @@ def flash_attention_varlen_kernel(
         + off_h * head_dim
         + offs_d[None, :]
     )
+    if SCALE_OUTPUT:
+        inverse = tl.load(OutputScale + off_h * head_dim + offs_d).to(tl.float32)
+        acc = acc.to(Output.dtype.element_ty).to(tl.float32) * inverse[None, :]
     tl.store(o_ptrs, acc.to(Output.dtype.element_ty), mask=mask_m[:, None])
 
 
@@ -260,6 +265,7 @@ def flash_attention_prefill(
     num_kv_heads: int,
     head_dim: int,
     max_seq_len: int | None = None,
+    output_scales=None,
 ) -> torch.Tensor:
     """
     Optimized Flash Attention for prefill phase with variable-length sequences.
@@ -322,6 +328,8 @@ def flash_attention_prefill(
         head_dim=head_dim,
         BLOCK_M=BLOCK_M,
         BLOCK_N=BLOCK_N,
+        OutputScale=output_scales,
+        SCALE_OUTPUT=output_scales is not None,
     )
 
     return output
@@ -342,6 +350,8 @@ def paged_attention_decode_kernel(
     block_size: tl.constexpr,
     max_num_blocks: tl.constexpr,
     BLOCK_N: tl.constexpr,
+    OutputScale=None,
+    SCALE_OUTPUT: tl.constexpr = False,
 ):
     """decode 的 attention：从分页 cache 现查现读历史，一次算 1 个 token 的 1 个 q 头。
 
@@ -440,6 +450,9 @@ def paged_attention_decode_kernel(
     output = acc / tl.maximum(l_i, 1e-20)
 
     output_offset = batch_idx * num_heads * head_dim + head_idx * head_dim + offs_d
+    if SCALE_OUTPUT:
+        inverse = tl.load(OutputScale + head_idx * head_dim + offs_d).to(tl.float32)
+        output = output.to(output_ptr.dtype.element_ty).to(tl.float32) * inverse
     tl.store(output_ptr + output_offset, output)
 
 
@@ -454,6 +467,7 @@ def paged_attention_decode(
     num_kv_heads: int,
     head_dim: int,
     block_size: int,
+    output_scales=None,
 ) -> torch.Tensor:
     """
     Compute attention in decode mode using paged KV cache.
@@ -496,6 +510,8 @@ def paged_attention_decode(
         block_size=block_size,
         max_num_blocks=max_num_blocks,
         BLOCK_N=BLOCK_N,
+        OutputScale=output_scales,
+        SCALE_OUTPUT=output_scales is not None,
     )
 
     return output
@@ -518,6 +534,8 @@ def paged_attention_prefill_kernel(
     table_width: tl.constexpr,
     BLOCK_M: tl.constexpr,
     BLOCK_N: tl.constexpr,
+    OutputScale=None,
+    SCALE_OUTPUT: tl.constexpr = False,
 ):
     """Chunk queries attend to cached prefix plus current chunk with causal offset."""
     tile, head, seq = tl.program_id(0), tl.program_id(1), tl.program_id(2)
@@ -563,6 +581,9 @@ def paged_attention_prefill_kernel(
         denominator = denominator * alpha + tl.sum(weights, 1)
         m = new_m
     result = acc / tl.maximum(denominator[:, None], 1e-20)
+    if SCALE_OUTPUT:
+        inverse = tl.load(OutputScale + head * head_dim + dims).to(tl.float32)
+        result = result.to(Output.dtype.element_ty).to(tl.float32) * inverse[None, :]
     tl.store(
         Output + (q_start + rows[:, None]) * num_heads * head_dim + head * head_dim + dims[None, :],
         result,
@@ -583,6 +604,7 @@ def paged_attention_prefill(
     head_dim,
     block_size,
     max_query_len,
+    output_scales=None,
 ):
     """Variable-length chunk/mixed attention; caches must include current K/V."""
     q = q.contiguous()
@@ -605,6 +627,8 @@ def paged_attention_prefill(
         block_tables.shape[1],
         tile,
         tile,
+        OutputScale=output_scales,
+        SCALE_OUTPUT=output_scales is not None,
     )
     return output
 
@@ -625,6 +649,10 @@ class Attention(nn.Module):
         self.num_kv_heads = num_kv_heads if num_kv_heads is not None else num_heads
         self.block_size = block_size
         self.k_cache = self.v_cache = torch.tensor([])
+        self.kivi_cache = None
+        # VL AWQ aliases O's inverse here. Keep the original FP16 store
+        # boundary before multiplying, including when a graph lane is empty.
+        self.register_buffer("output_scales", None, persistent=False)
 
     def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
         """Write current KV, then choose dense prefill, paged chunks, or decode.
@@ -634,6 +662,39 @@ class Attention(nn.Module):
         """
         context = get_context()
         k_cache, v_cache = self.k_cache, self.v_cache
+        if self.kivi_cache is not None:
+            cache = self.kivi_cache
+            cache.output_scales = self.output_scales
+            k = k.reshape(-1, self.num_kv_heads, self.head_dim).contiguous()
+            v = v.reshape(-1, self.num_kv_heads, self.head_dim).contiguous()
+            scale = self.scale / (self.head_dim**0.5)
+            if not cache.owner.direct and context.slot_mapping is not None:
+                cache.store(k, v, context.slot_mapping)
+            if not context.is_prefill or context.block_tables is not None:
+                result = cache.attention(
+                    q,
+                    context,
+                    scale,
+                    self.num_heads,
+                    k if cache.owner.direct else None,
+                    v if cache.owner.direct else None,
+                )
+            else:
+                result = flash_attention_prefill(
+                    q,
+                    k,
+                    v,
+                    context.cu_seqlens_q,
+                    scale,
+                    self.num_heads,
+                    self.num_kv_heads,
+                    self.head_dim,
+                    max_seq_len=context.max_seqlen_q,
+                    output_scales=self.output_scales,
+                )
+            if cache.owner.direct:
+                cache.commit(k, v, context)
+            return result.reshape(result.shape[0], self.num_heads * self.head_dim)
 
         # numel()==0 表示 cache 尚未分配。warmup_model 跑在 allocate_kv_cache 之前，
         # 那一次 forward 正是这种情况：既不写也不读 cache，纯为测显存峰值。
@@ -672,6 +733,7 @@ class Attention(nn.Module):
                     self.head_dim,
                     self.block_size,
                     context.max_seqlen_q,
+                    output_scales=self.output_scales,
                 )
                 return o.reshape(o.shape[0], self.num_heads * self.head_dim)
             # varlen 路径：Q/K/V 全在手里，缺的只是每条序列的边界
@@ -689,6 +751,7 @@ class Attention(nn.Module):
                 self.num_kv_heads,
                 self.head_dim,
                 max_seq_len=context.max_seqlen_q,  # 只用来决定 grid 开多大
+                output_scales=self.output_scales,
             )
             # (total_tokens, num_heads, head_dim) → (total_tokens, num_heads * head_dim)
             return o.reshape(o.shape[0], self.num_heads * self.head_dim)
@@ -704,6 +767,7 @@ class Attention(nn.Module):
                 self.num_kv_heads,
                 self.head_dim,
                 self.block_size,
+                output_scales=self.output_scales,
             )
             # (batch_size, num_heads, head_dim) → (batch_size, num_heads * head_dim)
             return o.reshape(o.shape[0], self.num_heads * self.head_dim)

@@ -25,6 +25,7 @@ class BlockManager:
     def __init__(self, num_blocks: int, block_size: int, enable_prefix_caching=False):
         if num_blocks < 1 or block_size < 1:
             raise ValueError("num_blocks and block_size must be positive")
+        self.prefix_residual_tokens = 0
         self.block_size = block_size
         self.enable_prefix_caching = enable_prefix_caching
         self.blocks = [Block(i) for i in range(num_blocks)]
@@ -106,7 +107,7 @@ class BlockManager:
         """Publish only KV committed after a successful model step."""
         if not self.enable_prefix_caching:
             return
-        count = seq.num_cached_tokens // self.block_size
+        count = max(0, seq.num_cached_tokens - self.prefix_residual_tokens) // self.block_size
         keys = self._keys(seq, count)
         for index in range(seq.num_published_blocks, count):
             key = keys[index]

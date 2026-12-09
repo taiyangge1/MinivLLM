@@ -1,0 +1,117 @@
+{
+  "complete": true,
+  "jobs": [
+    {
+      "mode": "hard",
+      "variant": "float",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "artifacts/experiments/capacity-quantization/evaluate_hard_context.py",
+        "float"
+      ],
+      "log": "artifacts/experiments/capacity-quantization/hard-float.log",
+      "log_sha256": "2a9fcbaaf253d90940071ab8938cd47a16dd500f1dfa3a30f0ee32dd7e7ecb15"
+    },
+    {
+      "mode": "hard",
+      "variant": "awq",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "artifacts/experiments/capacity-quantization/evaluate_hard_context.py",
+        "awq"
+      ],
+      "log": "artifacts/experiments/capacity-quantization/hard-awq.log",
+      "log_sha256": "e1d2bf8b6043bec3107435e04f20843aed800cbdcec11544c8dcb6ecfcf9f169"
+    },
+    {
+      "mode": "hard",
+      "variant": "kivi4",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "artifacts/experiments/capacity-quantization/evaluate_hard_context.py",
+        "kivi4"
+      ],
+      "log": "artifacts/experiments/capacity-quantization/hard-kivi4.log",
+      "log_sha256": "e1e94d5d065961bcbf5b438c72086cf97dce3f4ff01b181c72ca9116effde7df"
+    },
+    {
+      "mode": "hard",
+      "variant": "awq_kivi4",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "artifacts/experiments/capacity-quantization/evaluate_hard_context.py",
+        "awq_kivi4"
+      ],
+      "log": "artifacts/experiments/capacity-quantization/hard-awq_kivi4.log",
+      "log_sha256": "664ec519b02e864720d8af961510dd4ece1ec0ef21572f4d5cb1054fe2b9c714"
+    },
+    {
+      "mode": "regular",
+      "variant": "awq_kivi4",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_capacity_quantization",
+        "--variant",
+        "awq_kivi4",
+        "--output",
+        "artifacts/experiments/capacity-quantization/capacity-awq_kivi4.json"
+      ],
+      "log": "artifacts/experiments/capacity-quantization/regular-awq_kivi4.log",
+      "log_sha256": "3f571c246976c494367575ab5aa5e09b688c3b7f7cc1a3310d25291a5357ab9d"
+    },
+    {
+      "mode": "regular",
+      "variant": "awq",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_capacity_quantization",
+        "--variant",
+        "awq",
+        "--output",
+        "artifacts/experiments/capacity-quantization/capacity-awq.json"
+      ],
+      "log": "artifacts/experiments/capacity-quantization/regular-awq.log",
+      "log_sha256": "17bbc590b545ce69e101142a6b04ca470e46b40d34ba3c13947dbc9baaa635fe"
+    },
+    {
+      "mode": "regular",
+      "variant": "float",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_capacity_quantization",
+        "--variant",
+        "float",
+        "--output",
+        "artifacts/experiments/capacity-quantization/capacity-float.json"
+      ],
+      "log": "artifacts/experiments/capacity-quantization/regular-float.log",
+      "log_sha256": "85346ac7eec3396cc318d24493b36817f681f2940f302abc4e4a359e56b050b2"
+    },
+    {
+      "mode": "regular",
+      "variant": "kivi4",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_capacity_quantization",
+        "--variant",
+        "kivi4",
+        "--output",
+        "artifacts/experiments/capacity-quantization/capacity-kivi4.json"
+      ],
+      "log": "artifacts/experiments/capacity-quantization/regular-kivi4.log",
+      "log_sha256": "553983439fbc1e58af5257aa61c7ddea834ecf41c38be887c6ad8549d471baf8"
+    }
+  ]
+}

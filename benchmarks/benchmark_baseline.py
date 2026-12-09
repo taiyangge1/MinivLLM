@@ -128,12 +128,8 @@ def benchmark(model, dtype, policy, case):
         model_bytes = sum(
             p.numel() * p.element_size() for p in engine.model_runner.model.parameters()
         )
-        kv_bytes = sum(
-            layer.self_attn.attention.k_cache.numel()
-            * layer.self_attn.attention.k_cache.element_size()
-            * 2
-            for layer in engine.model_runner.model.model.layers
-        )
+        weight_bytes = engine.model_runner.memory_profile["model_weight_bytes"]
+        kv_bytes = engine.model_runner.memory_profile["kv_bytes"]
         for trial in range(policy["repeats"]):
             torch.cuda.reset_peak_memory_stats()
             row = run_batch(engine, prompts, params)
@@ -147,9 +143,14 @@ def benchmark(model, dtype, policy, case):
                 f"performance {Path(model).name}/{dtype}/{case['name']} trial={trial}: {row['tokens_per_second']:.2f} tok/s",
                 flush=True,
             )
+        if engine.model_runner.kivi_cache is not None:
+            engine.model_runner.memory_profile["kv_compressed_page_transitions"] = (
+                engine.model_runner.kivi_cache.compressed_pages
+            )
         memory_profile = engine.model_runner.memory_profile
         runtime_config = dict(engine.config)
         graph_batches = list(engine.model_runner.graphs)
+        short_graph_batches = list(engine.model_runner.short_graphs)
     after = telemetry()
 
     def summary_values(values):
@@ -167,6 +168,7 @@ def benchmark(model, dtype, policy, case):
         "peak_allocated_bytes": max(t["peak_allocated_bytes"] for t in trials),
         "peak_reserved_bytes": max(t["peak_reserved_bytes"] for t in trials),
         "model_parameter_bytes": model_bytes,
+        "model_weight_bytes": weight_bytes,
         "kv_capacity_bytes": kv_bytes,
     }
     return experiment_report(
@@ -177,6 +179,7 @@ def benchmark(model, dtype, policy, case):
             "summary": summary,
             "memory_profile": memory_profile,
             "cuda_graph_batches": graph_batches,
+            "cuda_graph_short_batches": short_graph_batches,
             "telemetry_before": before,
             "telemetry_after": after,
         },

@@ -1,0 +1,145 @@
+{
+  "complete": true,
+  "variant": "awq",
+  "outcome": "insufficient_kv_capacity",
+  "trials": [],
+  "hardware_start": "\n==============NVSMI LOG==============\n\nTimestamp                                              : Sun Oct 18 18:21:47 2026\nDriver Version                                         : 595.97\nCUDA Version                                           : 13.2\n\nAttached GPUs                                          : 1\nGPU 00000000:01:00.0\n    Performance State                                  : P8\n    Clocks Event Reasons\n        Idle                                           : Active\n        Applications Clocks Setting                    : Not Active\n        SW Power Cap                                   : Not Active\n        HW Slowdown                                    : Not Active\n            HW Thermal Slowdown                        : Not Active\n            HW Power Brake Slowdown                    : Not Active\n        Sync Boost                                     : Not Active\n        SW Thermal Slowdown                            : Not Active\n        Display Clock Setting                          : Not Active\n    Clocks Event Reasons Counters\n        SW Power Capping                               : 1526772623 us\n        Sync Boost                                     : 0 us\n        SW Thermal Slowdown                            : 1625336291 us\n        HW Thermal Slowdown                            : 60003 us\n        HW Power Braking                               : 0 us\n    Sparse Operation Mode                              : N/A\n    Temperature\n        GPU Current Temp                               : 57 C\n        GPU T.Limit Temp                               : 29 C\n        GPU Shutdown T.Limit Temp                      : -12 C\n        GPU Slowdown T.Limit Temp                      : -2 C\n        GPU Max Operating T.Limit Temp                 : 0 C\n        GPU Target Temperature                         : 87 C\n        Memory Current Temp                            : N/A\n        Memory Max Operating T.Limit Temp              : N/A\n    GPU Power Readings\n        Average Power Draw                             : 2.60 W\n        Instantaneous Power Draw                       : 2.72 W\n        Current Power Limit                            : 70.00 W\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : 55.00 W\n        Min Power Limit                                : 5.00 W\n        Max Power Limit                                : 130.00 W\n    Power Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    GPU Memory Power Readings \n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n    Module Power Readings\n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n        Current Power Limit                            : N/A\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : N/A\n        Min Power Limit                                : N/A\n        Max Power Limit                                : N/A\n    EDPp Multiplier                                    : N/A\n    Clocks\n        Graphics                                       : 210 MHz\n        SM                                             : 210 MHz\n        Memory                                         : 405 MHz\n        Video                                          : 765 MHz\n    Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Default Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Deferred Clocks\n        Memory                                         : N/A\n    Max Clocks\n        Graphics                                       : 3105 MHz\n        SM                                             : 3105 MHz\n        Memory                                         : 8001 MHz\n        Video                                          : 2415 MHz\n    Max Customer Boost Clocks\n        Graphics                                       : N/A\n    SM Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Memory Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n\n",
+  "planned_requests": 2,
+  "initialization_seconds": 7.231197735000023,
+  "actual_config": {
+    "model": "/home/jyp/projects/MinivLLM/artifacts/models/Qwen3-VL-2B-Instruct",
+    "dtype": "float16",
+    "max_model_length": 34816,
+    "block_size": 32,
+    "max_image_pixels": 200704,
+    "min_image_pixels": 1024,
+    "enforce_eager": false,
+    "gpu_memory_utilization": 0.85,
+    "max_num_sequences": 8,
+    "max_num_batched_tokens": 512,
+    "max_cached_blocks": 886,
+    "max_pending_requests": 16,
+    "enable_chunked_prefill": true,
+    "max_prefill_chunk_tokens": 128,
+    "vision_cache_bytes": 0,
+    "vision_cache_entries": 16,
+    "vision_patch_backend": "gemm",
+    "optimize_inputs": true,
+    "weight_quantization": "awq",
+    "weight_group_size": 128,
+    "awq_checkpoint": "/home/jyp/projects/MinivLLM/artifacts/awq/qwen3-vl-2b",
+    "awq_prefill_optimized": false,
+    "awq_prefill_kernel": "legacy",
+    "awq_weight_layout": "row",
+    "kv_cache_quantization": null,
+    "kv_cache_bits": 4,
+    "kv_cache_group_size": 32,
+    "kv_cache_residual_tokens": 64,
+    "kv_cache_metadata_dtype": "float16",
+    "kv_cache_direct_write": true,
+    "model_name_or_path": "/home/jyp/projects/MinivLLM/artifacts/models/Qwen3-VL-2B-Instruct",
+    "world_size": 1,
+    "num_kv_heads": 8,
+    "num_layers": 28,
+    "hidden_size": 2048,
+    "head_dim": 128,
+    "enable_prefix_caching": false
+  },
+  "error": "Insufficient GPU memory for the configured full request capacity",
+  "runnable": false,
+  "hardware_end": "\n==============NVSMI LOG==============\n\nTimestamp                                              : Sun Oct 18 18:21:55 2026\nDriver Version                                         : 595.97\nCUDA Version                                           : 13.2\n\nAttached GPUs                                          : 1\nGPU 00000000:01:00.0\n    Performance State                                  : P3\n    Clocks Event Reasons\n        Idle                                           : Not Active\n        Applications Clocks Setting                    : Not Active\n        SW Power Cap                                   : Active\n        HW Slowdown                                    : Not Active\n            HW Thermal Slowdown                        : Not Active\n            HW Power Brake Slowdown                    : Not Active\n        Sync Boost                                     : Not Active\n        SW Thermal Slowdown                            : Active\n        Display Clock Setting                          : Not Active\n    Clocks Event Reasons Counters\n        SW Power Capping                               : 1534064742 us\n        Sync Boost                                     : 0 us\n        SW Thermal Slowdown                            : 1632628410 us\n        HW Thermal Slowdown                            : 60003 us\n        HW Power Braking                               : 0 us\n    Sparse Operation Mode                              : N/A\n    Temperature\n        GPU Current Temp                               : 60 C\n        GPU T.Limit Temp                               : 26 C\n        GPU Shutdown T.Limit Temp                      : -12 C\n        GPU Slowdown T.Limit Temp                      : -2 C\n        GPU Max Operating T.Limit Temp                 : 0 C\n        GPU Target Temperature                         : 87 C\n        Memory Current Temp                            : N/A\n        Memory Max Operating T.Limit Temp              : N/A\n    GPU Power Readings\n        Average Power Draw                             : 15.09 W\n        Instantaneous Power Draw                       : 15.34 W\n        Current Power Limit                            : 70.00 W\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : 55.00 W\n        Min Power Limit                                : 5.00 W\n        Max Power Limit                                : 130.00 W\n    Power Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    GPU Memory Power Readings \n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n    Module Power Readings\n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n        Current Power Limit                            : N/A\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : N/A\n        Min Power Limit                                : N/A\n        Max Power Limit                                : N/A\n    EDPp Multiplier                                    : N/A\n    Clocks\n        Graphics                                       : 1890 MHz\n        SM                                             : 1890 MHz\n        Memory                                         : 7001 MHz\n        Video                                          : 1725 MHz\n    Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Default Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Deferred Clocks\n        Memory                                         : N/A\n    Max Clocks\n        Graphics                                       : 3105 MHz\n        SM                                             : 3105 MHz\n        Memory                                         : 8001 MHz\n        Video                                          : 2415 MHz\n    Max Customer Boost Clocks\n        Graphics                                       : N/A\n    SM Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Memory Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n\n",
+  "schema_version": 1,
+  "metadata": {
+    "created_at_utc": "2026-10-18T10:21:55.448623+00:00",
+    "git_commit": "bda3e2e2824acf6b59decc7234ce7a8a111b931b",
+    "git_dirty": true,
+    "source_sha256": "24cc1a3f3ada7694c376a53bcea9e34b5361faffd3023dbd1575fb112a950f84",
+    "python": "3.11.16",
+    "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "packages": {
+      "torch": "2.9.1",
+      "triton": "3.5.1",
+      "transformers": "4.57.3",
+      "safetensors": "0.7.0",
+      "huggingface-hub": "0.36.0",
+      "vllm": null
+    },
+    "cuda_runtime": "12.8",
+    "cuda_driver": "595.97",
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_memory_bytes": 8585216000,
+        "compute_capability": [
+          8,
+          9
+        ]
+      }
+    ],
+    "model": {
+      "source": "/home/jyp/projects/MinivLLM/artifacts/models/Qwen3-VL-2B-Instruct",
+      "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+      "local_path": "/home/jyp/projects/MinivLLM/artifacts/models/Qwen3-VL-2B-Instruct",
+      "weight_manifest": [
+        {
+          "name": "model.safetensors",
+          "bytes": 4255140312,
+          "sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"
+        }
+      ],
+      "weight_manifest_sha256": "9065553414524564e1bac30c005dff621ba946fbcbe70ed43b938d4be4bcc0a0",
+      "metadata_sha256": {
+        "chat_template.json": "6f8a6a55027e3da5160105556cda5dd69f6423f1c32645f6730d32de7773d0c4",
+        "config.json": "bec4b3d446efa05807365c9e1cec03ac590836879d02f3a6da879971154bdd3b",
+        "generation_config.json": "1e241830b48b397cb0900101421df5450baddc7adf01e5fc86b5615865f3bae4",
+        "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "tokenizer.json": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7",
+        "tokenizer_config.json": "c2da771801886ad9ae98181793ffd3dfb7f1af30f6f7c6a4e15d7dbba52e2399",
+        "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      },
+      "download_revisions": [
+        "89644892e4d85e24eaac8bacfd4f463576704203"
+      ]
+    },
+    "command": [
+      "artifacts/experiments/capacity-quantization/evaluate_hard_context.py",
+      "awq"
+    ]
+  },
+  "engine_config": {
+    "max_model_length": 34816,
+    "max_num_sequences": 8,
+    "max_cached_blocks": 2048,
+    "enable_chunked_prefill": true,
+    "max_prefill_chunk_tokens": 128,
+    "max_num_batched_tokens": 512,
+    "vision_cache_bytes": 0,
+    "weight_quantization": "awq",
+    "awq_checkpoint": "/home/jyp/projects/MinivLLM/artifacts/awq/qwen3-vl-2b",
+    "gpu_memory_utilization": 0.85,
+    "awq_prefill_optimized": false,
+    "awq_prefill_kernel": "legacy"
+  },
+  "workload": {
+    "prepared_sha256": "812a120f95eaf4dd6302522f619f9a4e0b8de09ffca4b09cdcf7c223c8c99bd0",
+    "profile": "32768",
+    "cases": [
+      [
+        "32768/capacity-000",
+        32768
+      ],
+      [
+        "32768/capacity-001",
+        32769
+      ]
+    ]
+  },
+  "measurement": {
+    "output_tokens": 512,
+    "deadline_seconds": 600,
+    "same_total_gpu_memory_budget": true,
+    "clocks_locked": false,
+    "timing_excludes_initialization": true
+  }
+}

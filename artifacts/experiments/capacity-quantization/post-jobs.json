@@ -1,0 +1,31 @@
+{
+  "complete": true,
+  "jobs": [
+    {
+      "name": "safe4k-awq",
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "artifacts/experiments/capacity-quantization/evaluate_safe4k.py",
+        "awq"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "safe4k-awq_kivi4",
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "artifacts/experiments/capacity-quantization/evaluate_safe4k.py",
+        "awq_kivi4"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "hard-warmed",
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "artifacts/experiments/capacity-quantization/recheck_hard_context.py"
+      ],
+      "returncode": 0
+    }
+  ]
+}

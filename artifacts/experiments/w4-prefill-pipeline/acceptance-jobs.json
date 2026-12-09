@@ -1,0 +1,81 @@
+{
+  "complete": false,
+  "jobs": [
+    {
+      "mode": "performance",
+      "variant": "awq",
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.operators.evaluate_pipeline",
+        "--mode",
+        "performance",
+        "--variant",
+        "awq",
+        "--output",
+        "artifacts/experiments/w4-prefill-pipeline/performance-awq.json"
+      ],
+      "returncode": 0,
+      "source_sha256": "fe73ad6ec5b5d425019b69d76d51113406af0a2757e275cee7123e3a565991c7",
+      "log": "artifacts/experiments/w4-prefill-pipeline/performance-awq.log",
+      "log_sha256": "a521f776674bd24bf29f0c27d233dbf27ed1633b76127c81021d57087b8dba85"
+    },
+    {
+      "mode": "quality",
+      "variant": "awq_kivi4",
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.operators.evaluate_pipeline",
+        "--mode",
+        "quality",
+        "--variant",
+        "awq_kivi4",
+        "--output",
+        "artifacts/experiments/w4-prefill-pipeline/quality-awq_kivi4.json"
+      ],
+      "returncode": 0,
+      "source_sha256": "fe73ad6ec5b5d425019b69d76d51113406af0a2757e275cee7123e3a565991c7",
+      "log": "artifacts/experiments/w4-prefill-pipeline/quality-awq_kivi4.log",
+      "log_sha256": "2c42e26f1fbd7cb6c4a2a818b6a1915621389b565a98b6e7f515c4ac4852370c"
+    },
+    {
+      "mode": "batch-quality",
+      "variant": "awq_kivi4",
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.operators.evaluate_pipeline",
+        "--mode",
+        "batch-quality",
+        "--variant",
+        "awq_kivi4",
+        "--output",
+        "artifacts/experiments/w4-prefill-pipeline/batch-quality-awq_kivi4.json"
+      ],
+      "returncode": 0,
+      "source_sha256": "fe73ad6ec5b5d425019b69d76d51113406af0a2757e275cee7123e3a565991c7",
+      "log": "artifacts/experiments/w4-prefill-pipeline/batch-quality-awq_kivi4.log",
+      "log_sha256": "8082c1e34e152338e6140cdc8a1eb7c21ccf8491d8b06338f4b4b825896d57c6"
+    },
+    {
+      "mode": "performance",
+      "variant": "awq_kivi4",
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.operators.evaluate_pipeline",
+        "--mode",
+        "performance",
+        "--variant",
+        "awq_kivi4",
+        "--output",
+        "artifacts/experiments/w4-prefill-pipeline/performance-awq_kivi4.json"
+      ],
+      "returncode": -15,
+      "source_sha256": "fe73ad6ec5b5d425019b69d76d51113406af0a2757e275cee7123e3a565991c7",
+      "log": "artifacts/experiments/w4-prefill-pipeline/performance-awq_kivi4.log",
+      "log_sha256": "636d191ef859115cfea8289c0260f14d884ce21dfb21540bbf2515948885a2c7"
+    }
+  ]
+}

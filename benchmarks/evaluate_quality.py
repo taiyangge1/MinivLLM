@@ -81,7 +81,20 @@ class PairScorer:
                     block_tables=table,
                     positions=positions,
                 )
+                cache = self.engine.model_runner.kivi_cache
+                if cache is not None:
+                    block = self.engine.config["block_size"]
+                    writes = [
+                        (page, max(0, begin - page * block), min(block, end - page * block))
+                        for page in range(begin // block, math.ceil(end / block))
+                    ]
+                    first = max(0, (end - self.engine.config["kv_cache_residual_tokens"]) // block)
+                    protected = set(range(first, math.ceil(end / block)))
+                    cache.prepare(writes, set(range(blocks)), protected, positions)
                 hidden_chunks.append(self.engine.model_runner.model(ids[begin:end]))
+                if cache is not None:
+                    first = max(0, (end - self.engine.config["kv_cache_residual_tokens"]) // block)
+                    cache.finish(set(range(first, math.ceil(end / block))))
             own = torch.cat(hidden_chunks)
             ref = self.reference.model(ids[None], use_cache=False).last_hidden_state[0]
             result = {
@@ -195,7 +208,7 @@ def place_reference(reference):
     return reference, "CPU_layer_storage_GPU_eager_execution"
 
 
-def evaluate(model, dtype, policy, *, limit=None):
+def evaluate(model, dtype, policy, *, limit=None, evaluation=None):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     from benchmarks.validate_reference import TOLERANCES
@@ -204,7 +217,12 @@ def evaluate(model, dtype, policy, *, limit=None):
     verify(ROOT / "benchmarks/data")
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.manual_seed(42)
-    data = ROOT / "benchmarks/data/evaluation.jsonl"
+    data = evaluation or ROOT / "benchmarks/data/evaluation.jsonl"
+    independent = data.resolve() != (ROOT / "benchmarks/data/evaluation.jsonl").resolve()
+    if independent:
+        from scripts.prepare_awq_independent import verify as verify_independent
+
+        verify_independent(data)
     rows = [json.loads(line) for line in data.read_text().splitlines()]
     if limit is not None:
         rows = [
@@ -286,6 +304,11 @@ def evaluate(model, dtype, policy, *, limit=None):
                 )
             if index % 16 == 0:
                 print(f"quality {Path(model).name}/{dtype}: {index + 1}/{len(rows)}", flush=True)
+        memory_profile = dict(engine.model_runner.memory_profile)
+        if engine.model_runner.kivi_cache is not None:
+            memory_profile["kv_compressed_page_transitions"] = (
+                engine.model_runner.kivi_cache.compressed_pages
+            )
         runtime_config = dict(engine.config)
         del scorer, reference
         gc.collect()
@@ -306,6 +329,7 @@ def evaluate(model, dtype, policy, *, limit=None):
         {
             "dtype": dtype,
             "sample_limit_per_dataset": limit,
+            "memory_profile": memory_profile,
             "summary": summary,
             "per_sample": {
                 "wikitext2": wiki,
@@ -317,10 +341,14 @@ def evaluate(model, dtype, policy, *, limit=None):
         model=model,
         engine_config=runtime_config,
         workload={
-            "collection": "minivllm-small-v1",
+            "collection": "awq-independent-v1" if independent else "minivllm-small-v1",
             "evaluation_sha256": hashlib.sha256(data.read_bytes()).hexdigest(),
             "manifest_sha256": hashlib.sha256(
-                (data.parent / "manifest.json").read_bytes()
+                (
+                    data.with_suffix(".manifest.json")
+                    if independent
+                    else data.parent / "manifest.json"
+                ).read_bytes()
             ).hexdigest(),
             "samples": len(rows),
             "policy": policy,
@@ -346,6 +374,7 @@ def main():
     parser.add_argument(
         "--limit", type=int, help="Debug only; never accepted as a complete baseline"
     )
+    parser.add_argument("--evaluation", type=Path, help="Optional verified independent collection")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if not torch.cuda.is_available():
@@ -355,7 +384,11 @@ def main():
     save_report(
         args.output,
         evaluate(
-            args.model, args.dtype, json.loads(args.config.read_text())["quality"], limit=args.limit
+            args.model,
+            args.dtype,
+            json.loads(args.config.read_text())["quality"],
+            limit=args.limit,
+            evaluation=args.evaluation,
         ),
     )
 

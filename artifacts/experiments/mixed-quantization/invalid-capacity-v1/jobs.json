@@ -1,0 +1,31 @@
+{
+  "complete": false,
+  "records": [
+    {
+      "variant": "float",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_mixed_quantization",
+        "--variant",
+        "float",
+        "--output",
+        "artifacts/experiments/mixed-quantization/float.json"
+      ]
+    },
+    {
+      "variant": "awq",
+      "returncode": -15,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_mixed_quantization",
+        "--variant",
+        "awq",
+        "--output",
+        "artifacts/experiments/mixed-quantization/awq.json"
+      ]
+    }
+  ]
+}

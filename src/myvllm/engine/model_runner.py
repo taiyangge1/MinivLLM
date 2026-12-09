@@ -40,7 +40,10 @@ class ModelRunner:
         self.enforce_eager = config["enforce_eager"]
         self.closed = False
         self.shm = None
+        self.kivi_cache = None
         self.graphs = {}
+        self.short_graphs = {}
+        self.short_context_limit = 0
         self.graph_vars = {}
         self.device = torch.device("cuda", rank)
         torch.cuda.set_device(self.device)
@@ -70,12 +73,41 @@ class ModelRunner:
             # host tensor creation must continue to work after engine construction.
             torch.set_default_dtype(old_dtype)
         load_weights_from_checkpoint(self.model, config["model_name_or_path"])
+        load_peak = torch.cuda.max_memory_allocated(self.device)
+        self.weight_quantization_profile = None
+        if config.get("weight_quantization") == "rtn":
+            from myvllm.layers.rtn import quantize_model
+
+            if self.dtype != torch.float16:
+                raise ValueError("RTN W4A16 requires float16 model dtype")
+            self.weight_quantization_profile = quantize_model(
+                self.model, config["weight_group_size"]
+            )
+        elif config.get("weight_quantization") == "awq":
+            from myvllm.layers.awq import load_quantized_model
+
+            self.weight_quantization_profile = load_quantized_model(
+                self.model,
+                config["awq_checkpoint"],
+                config["model_name_or_path"],
+                config["weight_group_size"],
+            )
         self.sampler = SamplerLayer()
         # Profile representative prefill/decode/mixed shapes before real KV
         # allocation, reserving transient activations and Graph workspace.
         self.warmup_model()
         torch.cuda.reset_peak_memory_stats(self.device)
         self.allocate_kv_cache()
+        from myvllm.layers.rtn import model_weight_bytes
+
+        self.memory_profile["dense_checkpoint_load_peak_bytes"] = load_peak
+        self.memory_profile["model_weight_bytes"] = model_weight_bytes(self.model)
+        self.memory_profile["weight_quantization"] = self.weight_quantization_profile
+        self.memory_profile["weight_workspace_bytes"] = (
+            self.weight_quantization_profile.get("shared_workspace_bytes", 0)
+            if self.weight_quantization_profile
+            else 0
+        )
         # CUDA graph 只 capture decode 路径，而 decode 要读 k_cache/v_cache，
         # 所以必须在 KV cache 分配之后才能 capture。
         if not self.enforce_eager:
@@ -146,9 +178,11 @@ class ModelRunner:
             return
         self.closed = True
         self.graphs.clear()
+        self.short_graphs.clear()
         self.graph_vars.clear()
         self.model = None
         self.kv_cache = None
+        self.kivi_cache = None
         if self.shm is not None:
             self.shm.close()
             # 只有创建者有资格 unlink，否则别的引擎的共享内存会被误删。
@@ -231,6 +265,7 @@ class ModelRunner:
                 graph_reserve = torch.cuda.max_memory_allocated(self.device) - baseline
         finally:
             self.graphs.clear()
+            self.short_graphs.clear()
             self.graph_vars.clear()
             for layer, (k_cache, v_cache) in zip(layers, saved):
                 layer.k_cache, layer.v_cache = k_cache, v_cache
@@ -267,6 +302,11 @@ class ModelRunner:
             * self.config["head_dim"]
             * self.dtype.itemsize
         )
+        if self.config.get("kv_cache_quantization") == "kivi":
+            from myvllm.layers.kivi import cache_layout
+
+            _, staging_bytes, block_bytes = cache_layout(self.config, self.dtype)
+            available -= staging_bytes
         count = int(available // block_bytes)
         # 配置里的上限是个可选的封顶值（便于测试时压小规模）。
         if self.config.get("max_cached_blocks") is not None:
@@ -288,6 +328,27 @@ class ModelRunner:
             kv_blocks=count,
             kv_bytes=count * block_bytes,
         )
+        if self.config.get("kv_cache_quantization") == "kivi":
+            from myvllm.layers.kivi import KiviCache, LayerKiviCache
+
+            self.kivi_cache = KiviCache(self.config, self.dtype, self.device, count)
+            self.kv_cache = None
+            for index, layer in enumerate(self.model.model.layers):
+                layer.self_attn.attention.kivi_cache = LayerKiviCache(self.kivi_cache, index)
+            self.memory_profile.update(
+                kv_bytes=self.kivi_cache.nbytes,
+                kv_quantization="kivi_paged",
+                kv_bits=self.config["kv_cache_bits"],
+                kv_staging_pages=self.kivi_cache.staging_pages,
+                kv_packed_bytes=self.kivi_cache.packed.numel(),
+                kv_metadata_dtype=self.config["kv_cache_metadata_dtype"],
+                kv_direct_write=self.kivi_cache.direct,
+                kv_metadata_bytes=(self.kivi_cache.k_meta.numel() + self.kivi_cache.v_meta.numel())
+                * self.kivi_cache.k_meta.element_size()
+                + self.kivi_cache.auxiliary_bytes,
+                kv_staging_bytes=self.kivi_cache.floating.numel() * self.dtype.itemsize,
+            )
+            return
         # 一次性分配。形状含义：(K/V, 层, 物理块号, 块内偏移, KV头, head_dim)。
         # 注意第 3 维就是 BlockManager 发放的 block_id —— 编号即地址。
         self.kv_cache = torch.empty(
@@ -383,6 +444,7 @@ class ModelRunner:
             slot_mapping=self._tensor(slots),
             # attention 靠它决定每个序列能看多长的历史。
             context_lens=self._tensor([len(seq) for seq in seqs]),
+            max_seqlen_k=max(len(seq) for seq in seqs),
             block_tables=self._tensor(tables, torch.int32),
             positions=self._tensor([len(seq) - 1 for seq in seqs]),
         )
@@ -414,7 +476,13 @@ class ModelRunner:
             values["block_tables"][:batch, : context.block_tables.size(1)].copy_(
                 context.block_tables
             )
-            self.graphs[graph_size].replay()
+            short = self.short_graphs.get(graph_size)
+            graph = (
+                short
+                if short is not None and (context.max_seqlen_k <= self.short_context_limit)
+                else self.graphs[graph_size]
+            )
+            graph.replay()
             # outputs 是整个 capture 尺寸的缓冲，只取前 batch 行是真实结果。
             hidden = values["outputs"][:batch]
         indices = get_context().logit_indices
@@ -425,7 +493,7 @@ class ModelRunner:
         return self.model.compute_logits(hidden)
 
     @torch.inference_mode()
-    def run(self, seqs, is_prefill, *, write_cache=True):
+    def run(self, seqs, is_prefill, kv_state=None, *, write_cache=True):
         """一次完整的执行：打包输入 → 前向 → 采样。"""
         try:
             ids = self.prepare_prefill(seqs) if is_prefill else self.prepare_decode(seqs)
@@ -445,7 +513,21 @@ class ModelRunner:
                 # Memory warmup uses shared zero-valued dummy cache blocks.
                 # Disable writes to avoid races between aliased logical blocks.
                 context.slot_mapping.fill_(-1)
+            quantized = getattr(self, "kivi_cache", None) if write_cache else None
+            if quantized is not None:
+                from myvllm.engine.kivi_pages import step_plan
+
+                writes, live, protected = step_plan(
+                    seqs,
+                    is_prefill,
+                    self.block_size,
+                    self.config["kv_cache_residual_tokens"],
+                    kv_state,
+                )
+                quantized.prepare(writes, live, protected, context.slot_mapping)
             logits = self.run_model(ids, is_prefill)
+            if quantized is not None:
+                quantized.finish(protected)
             # 只有 rank 0 采样。TP 各 rank 的 hidden state 经过 all_reduce 后是一致的，
             # 多处采样既浪费又会引入不一致的风险。其他 rank 返回 None 即可。
             if self.rank == 0:
@@ -524,7 +606,33 @@ class ModelRunner:
                     values["outputs"][:size].copy_(self.model(values["input_ids"][:size]))
                 pool = graph.pool() if pool is None else pool
                 self.graphs[size] = graph
+            cache = self.kivi_cache
+            if cache is not None and cache.direct and width * self.block_size >= 512:
+                # A short-context graph omits the split reduction node entirely.
+                # Both graph families share buffers/pool and are replayed serially.
+                self.short_context_limit = max(
+                    256, math.ceil(width * self.block_size / (16 * 64)) * 64
+                )
+                cache.split_decode = False
+                for size in reversed(self.graph_bs):
+                    if size > 4:
+                        continue
+                    set_context(
+                        False,
+                        slot_mapping=values["slot_mapping"][:size],
+                        context_lens=values["context_lens"][:size],
+                        block_tables=values["block_tables"][:size],
+                        positions=values["positions"][:size],
+                    )
+                    values["outputs"][:size].copy_(self.model(values["input_ids"][:size]))
+                    torch.cuda.synchronize(self.device)
+                    graph = torch.cuda.CUDAGraph()
+                    with torch.cuda.graph(graph, pool=pool):
+                        values["outputs"][:size].copy_(self.model(values["input_ids"][:size]))
+                    self.short_graphs[size] = graph
         finally:
+            if self.kivi_cache is not None:
+                self.kivi_cache.split_decode = True
             reset_context()
         # 保存给 run_model 在 replay 前填数据用。
         self.graph_vars = values

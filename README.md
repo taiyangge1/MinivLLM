@@ -1,6 +1,10 @@
 # MiniVLLM
 
-轻量 LLM 推理框架，支持离线推理、后台连续批处理、Qwen3、Llama、自写 Triton 注意力内核、分页 KV 缓存、前缀共享、分块预填充、重算抢占、张量并行与可选 CUDA Graph。
+面向长上下文与显存受限场景的轻量多模态推理框架。在文本推理引擎上适配 Qwen3-VL，结合 AWQ W4A16 权重量化、KIVI INT4 KV Cache、分页缓存、分块预填充与连续批处理，研究量化容量、抢占重算和吞吐的关系。
+
+在 RTX 4060 Laptop 8GB、相同 85% 总显存预算下，AWQ＋KIVI4 支持 32K 输入与 512 token 输出，纯 AWQ 因单请求 KV 容量不足无法运行；同时保留安全并发对照，明确组合方案的容量收益与吞吐代价。详见[长上下文实验报告](benchmarks/multimodal/results/capacity_quantization.md)与[简历项目介绍](docs/resume.md)。
+
+框架支持 Qwen3、Llama、自写 Triton 注意力内核、前缀共享、重算抢占、张量并行与可选 CUDA Graph。
 
 ## 安装
 
@@ -597,3 +601,25 @@ Graph 最大 batch 不超过单步 token 预算。profiling summary 的 `memory_
 - query/KV 头数和 MLP 中间维度必须能被张量并行的 `world_size` 整除。
 - `gpu_memory_utilization` 是总显存预算，包含模型与计算峰值；CUDA Graph 需要额外余量。
 - 模型权重使用 safetensors，加载时检查缺失参数和维度不匹配。
+
+### KIVI 风格分页 KV 量化
+
+支持 4-bit / 2-bit 打包缓存、K 按通道与 V 按 token 分组仿射量化、有限浮点残余池，以及融合反量化的 paged decode / chunked prefill。默认关闭；算法、配置、与论文的分页调度差异和验证方法见 [KIVI 文档](docs/kivi.md)。固定实验协议见 [kivi_config.json](benchmarks/kivi_config.json)。 注意力采用来源专用读取、FP16 prefill tile优化，以及基于在线softmax状态合并的split-KV decode；提供独立参考、配置消融与GPU时间线复核，结果见 [实验报告](benchmarks/results/README.md)。浮点基线仍由 `baseline-optimized-v1` 固定，新实验使用同配置浮点对照，不覆盖旧基线。
+
+### RTN W4A16 权重量化
+
+单 GPU FP16 模式下可设置 `weight_quantization="rtn"`、`weight_group_size=128`，将 QKV/O 与 MLP 投影转为真正打包的 INT4 权重；embedding、LM Head 与 Norm 保留浮点。提供融合 GEMV/GEMM，按 batch 选择向量归约或 FP16 Tensor Core 路径，按 tile 解包并计算，无完整浮点权重影子，可与 KIVI KV 量化组合。当前先加载浮点模型再转换，不降低初始浮点加载峰值。使用与验证见 [RTN 文档](docs/rtn.md)，固定协议见 [rtn_config.json](benchmarks/rtn_config.json)，实测结论集中在[实验报告](benchmarks/results/README.md)。
+
+AWQ 本地对称／非对称编码变体支持独立训练集校准通道缩放与权重裁剪，使用 `weight_quantization="awq"` 和 `awq_checkpoint` 加载本地产物（由产物格式选择编码，非对称 zero point 按 U4 打包）；输入缩放优先融合进 RMSNorm/激活的输出，剩余路径使用专门调优的线性内核。实现差异、产物验证和复现见 [AWQ 文档](docs/awq.md)。 已完成 Qwen3-1.7B 的 FP16／对称／非对称迁移对照，并针对大 prefill 引入最多 48 MiB 的共享反量化工作区、小批量 decode 引入选择性 split-K，分别检查吞吐、额外显存与同权重误差；新模型可通过 `scripts/run_awq_model.py` 复用固定协议并重新校准，结果见[实验报告](benchmarks/results/README.md)。
+
+
+## 多模态适配（独立实验）
+
+新增每请求单图的Qwen3-VL-2B FP16入口，支持多请求批处理、chunked prefill和有界视觉特征LRU；复用视觉编码器并由自有引擎执行文本解码、
+Interleaved-MRoPE、DeepStack、Paged KV与CUDA Graph。配置、图片样例与报告独立于
+文本模型；范围、使用及验证见[多模态文档](docs/multimodal.md)和
+[多模态结果](benchmarks/multimodal/results/README.md)。
+
+多模态步骤5–6的多请求调度、跨图像token分块、动态batch Graph与有界视觉特征缓存，见[独立扩展报告](benchmarks/multimodal/results/batching.md)。
+
+多模态步骤7新增真实图像校准的文本解码器AWQ、KIVI 2/4bit及视觉patch路径的profiler优化，见[独立量化报告](benchmarks/multimodal/results/quantization.md)。

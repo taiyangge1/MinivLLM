@@ -19,6 +19,16 @@ DEFAULTS = dict(
     prefill_aging_steps=8,
     max_cached_blocks=None,
     distributed_timeout=120,
+    weight_quantization=None,
+    weight_bits=4,
+    weight_group_size=128,
+    awq_checkpoint=None,
+    kv_cache_quantization=None,
+    kv_cache_bits=4,
+    kv_cache_group_size=32,
+    kv_cache_residual_tokens=256,
+    kv_cache_metadata_dtype="float16",
+    kv_cache_direct_write=True,
 )
 
 
@@ -107,6 +117,50 @@ def normalize_config(config: dict) -> dict:
         not isinstance(result["shm_bytes"], int) or result["shm_bytes"] < 1024
     ):
         raise ValueError("shm_bytes must be an integer >= 1024")
+    if result["weight_quantization"] not in {None, "rtn", "awq"}:
+        raise ValueError("weight_quantization must be None, rtn or awq")
+    if result["weight_quantization"] == "awq" and not result["awq_checkpoint"]:
+        raise ValueError("AWQ requires an offline calibrated awq_checkpoint directory")
+    if result["weight_quantization"] in {"rtn", "awq"}:
+        if type(result["weight_bits"]) is not int or result["weight_bits"] != 4:
+            raise ValueError("RTN currently supports 4-bit weights")
+        if type(result["weight_group_size"]) is not int or result["weight_group_size"] not in (
+            32,
+            64,
+            128,
+        ):
+            raise ValueError("RTN group size must be 32, 64 or 128")
+        if result["world_size"] != 1:
+            raise ValueError("RTN W4A16 currently supports a single GPU")
+        if "dtype" in result and str(result["dtype"]).removeprefix("torch.") != "float16":
+            raise ValueError("RTN W4A16 requires float16 model dtype")
+    if result["kv_cache_quantization"] not in {None, "kivi"}:
+        raise ValueError("kv_cache_quantization must be None or kivi")
+    if result["kv_cache_quantization"] == "kivi":
+        if result["kv_cache_metadata_dtype"] not in {"float16", "float32"}:
+            raise ValueError("KIVI metadata dtype must be float16 or float32")
+        if not isinstance(result["kv_cache_direct_write"], bool):
+            raise ValueError("kv_cache_direct_write must be a boolean")
+        bits, group = result["kv_cache_bits"], result["kv_cache_group_size"]
+        block, residual = result["block_size"], result["kv_cache_residual_tokens"]
+        if isinstance(bits, bool) or not isinstance(bits, int) or bits not in (2, 4):
+            raise ValueError("KIVI supports 2 or 4 bits")
+        if (
+            isinstance(group, bool)
+            or not isinstance(group, int)
+            or group < 8
+            or group & (group - 1)
+        ):
+            raise ValueError("KIVI group size must be a power of two >=8")
+        if block & (block - 1) or block % group:
+            raise ValueError("KIVI page must be a power of two divisible by group size")
+        if (
+            isinstance(residual, bool)
+            or not isinstance(residual, int)
+            or residual < block
+            or residual % block
+        ):
+            raise ValueError("KIVI residual tokens must be a positive multiple of page size")
     return result
 
 
@@ -151,6 +205,11 @@ def resolve_model_config(config: dict) -> dict:
     result["dtype"] = result.get(
         "dtype", getattr(hf, "dtype", None) or getattr(hf, "torch_dtype", None) or "float32"
     )
+    if (
+        result["weight_quantization"] in {"rtn", "awq"}
+        and str(result["dtype"]).removeprefix("torch.") != "float16"
+    ):
+        raise ValueError("RTN W4A16 requires float16 model dtype")
     if "eos" not in result:
         # Instruct checkpoints may list several stop IDs in generation_config
         # (for example Llama end-of-turn), beyond config.eos_token_id.
@@ -161,6 +220,11 @@ def resolve_model_config(config: dict) -> dict:
             result["eos"] = hf.eos_token_id
         if result["eos"] is None:
             result["eos"] = hf.eos_token_id
+    if result["kv_cache_quantization"] == "kivi":
+        if result["head_dim"] % result["kv_cache_group_size"]:
+            raise ValueError("KIVI group size must divide head_dim")
+        if result["block_size"] * result["head_dim"] > 32768:
+            raise ValueError("KIVI page/head tile exceeds 32768 elements")
     tp = result["world_size"]
     if result["num_heads"] % tp or result["num_kv_heads"] % tp or result["intermediate_size"] % tp:
         raise ValueError(

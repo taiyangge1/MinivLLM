@@ -1,0 +1,27 @@
+[
+  {
+    "id": "chart",
+    "image": "chart.png",
+    "text": "Describe the colors and shapes in this image."
+  },
+  {
+    "id": "chart_red",
+    "image": "chart-red.png",
+    "text": "What color is the circle?"
+  },
+  {
+    "id": "wide",
+    "image": "wide.png",
+    "text": "Read the text at the top of this image."
+  },
+  {
+    "id": "tall",
+    "image": "tall.png",
+    "text": "What color is the circle?"
+  },
+  {
+    "id": "text",
+    "image": null,
+    "text": "Reply with the word hello."
+  }
+]

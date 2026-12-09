@@ -1,0 +1,57 @@
+{
+  "complete": true,
+  "records": [
+    {
+      "variant": "float",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_mixed_quantization",
+        "--variant",
+        "float",
+        "--output",
+        "artifacts/experiments/mixed-quantization/float.json"
+      ]
+    },
+    {
+      "variant": "awq",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_mixed_quantization",
+        "--variant",
+        "awq",
+        "--output",
+        "artifacts/experiments/mixed-quantization/awq.json"
+      ]
+    },
+    {
+      "variant": "kivi4",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_mixed_quantization",
+        "--variant",
+        "kivi4",
+        "--output",
+        "artifacts/experiments/mixed-quantization/kivi4.json"
+      ]
+    },
+    {
+      "variant": "awq_kivi4",
+      "returncode": 0,
+      "command": [
+        "/home/jyp/projects/MinivLLM/.venv/bin/python",
+        "-m",
+        "benchmarks.multimodal.evaluate_mixed_quantization",
+        "--variant",
+        "awq_kivi4",
+        "--output",
+        "artifacts/experiments/mixed-quantization/awq_kivi4.json"
+      ]
+    }
+  ]
+}

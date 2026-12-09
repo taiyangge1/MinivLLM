@@ -1,0 +1,55 @@
+{
+  "collection": "awq-heldout-v1",
+  "purpose": "Diagnostic only; never tune fixed AWQ artifacts or select on evaluation results",
+  "samples": 16,
+  "splits": [
+    "train"
+  ],
+  "datasets": {
+    "wikitext2": {
+      "name": "WikiText-2 raw v1",
+      "creator": "Stephen Merity, Caiming Xiong, James Bradbury, Richard Socher / Salesforce",
+      "homepage": "https://huggingface.co/datasets/Salesforce/wikitext",
+      "paper": "https://arxiv.org/abs/1609.07843",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "upstream_license_declaration": [
+        "CC-BY-SA-3.0",
+        "GFDL"
+      ],
+      "config": "wikitext-2-raw-v1"
+    },
+    "cmrc2018": {
+      "name": "CMRC 2018",
+      "creator": "Yiming Cui et al. / HIT and iFLYTEK Research",
+      "homepage": "https://github.com/ymcui/cmrc2018",
+      "paper": "https://aclanthology.org/D19-1600/",
+      "revision": "c0eb1b6ba219847457e6af3180da722bbeb656af",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "config": "squad-style-data"
+    }
+  },
+  "sources": [
+    {
+      "dataset": "wikitext",
+      "split": "train",
+      "path": "wikitext-2-raw-v1/train-00000-of-00001.parquet",
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet",
+      "bytes": 6357543,
+      "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7"
+    },
+    {
+      "dataset": "cmrc2018",
+      "split": "train",
+      "path": "squad-style-data/cmrc2018_train.json",
+      "url": "https://raw.githubusercontent.com/ymcui/cmrc2018/c0eb1b6ba219847457e6af3180da722bbeb656af/squad-style-data/cmrc2018_train.json",
+      "bytes": 7408757,
+      "sha256": "5497aa2f81908e31d6b0e27d99b1f90ab63a8f58fa92fffe5d17cf62eba0c212"
+    }
+  ],
+  "selection": "SHA256(awq-heldout-v1:+id) order; exclude fixed evaluation/calibration IDs, Wiki titles and exact normalized text/context duplicates; 8 per language",
+  "sha256": "ee6793daaed47fa36d318aa96edee4b9192a02c66c250d5b3afed078dc6dfc7c",
+  "limitations": "Exact dedup does not exclude near duplicates or pretraining contamination"
+}

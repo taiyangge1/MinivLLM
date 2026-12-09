@@ -1,4 +1,4 @@
-# Keep one current optimized baseline; local experiments are ignored.
+# Keep consolidated phase reports; local experiments are ignored.
 *.json
 *.csv
 *.txt
@@ -6,3 +6,7 @@
 *_trials/
 !baseline.json
 !README.md
+!kivi.json
+!rtn.json
+
+!awq.json

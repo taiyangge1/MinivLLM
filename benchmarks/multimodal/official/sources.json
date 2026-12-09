@@ -1,0 +1,18 @@
+{
+  "vqa": {
+    "repository": "GT-Vision-Lab/VQA",
+    "revision": "a013f0043c1e2cdc995922dfe257f7149aa9af06",
+    "path": "PythonEvaluationTools/vqaEvaluation/vqaEval.py",
+    "url": "https://github.com/GT-Vision-Lab/VQA/blob/a013f0043c1e2cdc995922dfe257f7149aa9af06/PythonEvaluationTools/vqaEvaluation/vqaEval.py",
+    "sha256": "f08edfcad5be0112500993e245c706b6cb928eadebe203f89f838e5e0d04bec8",
+    "license_path": "license.txt"
+  },
+  "textvqa": {
+    "repository": "facebookresearch/mmf",
+    "revision": "72f898ec35af86567423c7a019dd1dc5175d1a5a",
+    "path": "mmf/utils/m4c_evaluators.py",
+    "url": "https://github.com/facebookresearch/mmf/blob/72f898ec35af86567423c7a019dd1dc5175d1a5a/mmf/utils/m4c_evaluators.py",
+    "sha256": "e10a99e15c4658f8d0d83a05cc536c835922e701171fce0016718bec021b8c0a",
+    "license_path": "LICENSE"
+  }
+}

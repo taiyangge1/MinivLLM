@@ -1,0 +1,11 @@
+{
+  "origin": "Deterministic synthetic fixtures generated locally with Pillow; no external images",
+  "purpose": "Engineering regression, not a VQA/OCR quality benchmark",
+  "files": {
+    "tall.png": "5401834f77bfdd6e8e454f2ce2f4e0e2f11199537da9ea5ee1c029f8e303ed66",
+    "chart-red.png": "6bcf3261d9be49a9fcce2563d5b6eda15a22694ce6e2ee6f76e69022a59ad640",
+    "wide.png": "a29d923fbe122301eeec58fe746c41647bd482feed41ed2bc7b8fb57ac79f5be",
+    "chart.png": "20e61a3b6e8ddd201b61ae66ef92c7719d6456066300e111fb2d8e9c89905906",
+    "cases.json": "d469797dc26f3f702dad1397f527f9333fccd9564d606029f54c91c7665363e6"
+  }
+}

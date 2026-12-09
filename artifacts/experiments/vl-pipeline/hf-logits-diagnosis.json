@@ -1,0 +1,62 @@
+[
+  {
+    "id": "chart",
+    "backend": "gemv",
+    "max_logit_l2": 0.003713032230734825,
+    "argmax_equal": true
+  },
+  {
+    "id": "chart",
+    "backend": "gemm",
+    "max_logit_l2": 0.0032855260651558638,
+    "argmax_equal": true
+  },
+  {
+    "id": "chart_red",
+    "backend": "gemv",
+    "max_logit_l2": 0.004062661435455084,
+    "argmax_equal": true
+  },
+  {
+    "id": "chart_red",
+    "backend": "gemm",
+    "max_logit_l2": 0.002801845083013177,
+    "argmax_equal": true
+  },
+  {
+    "id": "wide",
+    "backend": "gemv",
+    "max_logit_l2": 0.006229270249605179,
+    "argmax_equal": true
+  },
+  {
+    "id": "wide",
+    "backend": "gemm",
+    "max_logit_l2": 0.003551748115569353,
+    "argmax_equal": true
+  },
+  {
+    "id": "tall",
+    "backend": "gemv",
+    "max_logit_l2": 0.0027776083443313837,
+    "argmax_equal": true
+  },
+  {
+    "id": "tall",
+    "backend": "gemm",
+    "max_logit_l2": 0.0028379978612065315,
+    "argmax_equal": true
+  },
+  {
+    "id": "text",
+    "backend": "gemv",
+    "max_logit_l2": 0.00419727573171258,
+    "argmax_equal": true
+  },
+  {
+    "id": "text",
+    "backend": "gemm",
+    "max_logit_l2": 0.00419727573171258,
+    "argmax_equal": true
+  }
+]

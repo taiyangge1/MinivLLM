@@ -1,0 +1,17 @@
+{
+  "kind": "readable_user_assistant_messages",
+  "source_record_count": 5,
+  "session_lineage_count": 4,
+  "user_messages": 141,
+  "assistant_messages": 686,
+  "images": [
+    "image-01.png",
+    "image-02.png",
+    "image-03.png"
+  ],
+  "first_timestamp_utc": "2026-10-12T09:44:30.950Z",
+  "last_timestamp_utc": "2026-11-01T03:13:58.178Z",
+  "known_sudo_secret_values_redacted": 1,
+  "includes_tool_calls_or_outputs": false,
+  "native_session_resume_format": false
+}

@@ -1,0 +1,590 @@
+{
+  "mode": "patch",
+  "variant": "awq",
+  "hardware_start": "\n==============NVSMI LOG==============\n\nTimestamp                                              : Sun Oct 18 00:16:40 2026\nDriver Version                                         : 595.97\nCUDA Version                                           : 13.2\n\nAttached GPUs                                          : 1\nGPU 00000000:01:00.0\n    Performance State                                  : P4\n    Clocks Event Reasons\n        Idle                                           : Active\n        Applications Clocks Setting                    : Not Active\n        SW Power Cap                                   : Not Active\n        HW Slowdown                                    : Not Active\n            HW Thermal Slowdown                        : Not Active\n            HW Power Brake Slowdown                    : Not Active\n        Sync Boost                                     : Not Active\n        SW Thermal Slowdown                            : Not Active\n        Display Clock Setting                          : Not Active\n    Clocks Event Reasons Counters\n        SW Power Capping                               : 5000700967 us\n        Sync Boost                                     : 0 us\n        SW Thermal Slowdown                            : 4987168929 us\n        HW Thermal Slowdown                            : 10000 us\n        HW Power Braking                               : 0 us\n    Sparse Operation Mode                              : N/A\n    Temperature\n        GPU Current Temp                               : 67 C\n        GPU T.Limit Temp                               : 20 C\n        GPU Shutdown T.Limit Temp                      : -12 C\n        GPU Slowdown T.Limit Temp                      : -2 C\n        GPU Max Operating T.Limit Temp                 : 0 C\n        GPU Target Temperature                         : 87 C\n        Memory Current Temp                            : N/A\n        Memory Max Operating T.Limit Temp              : N/A\n    GPU Power Readings\n        Average Power Draw                             : 12.23 W\n        Instantaneous Power Draw                       : 12.12 W\n        Current Power Limit                            : 70.00 W\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : 55.00 W\n        Min Power Limit                                : 5.00 W\n        Max Power Limit                                : 130.00 W\n    Power Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    GPU Memory Power Readings \n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n    Module Power Readings\n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n        Current Power Limit                            : N/A\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : N/A\n        Min Power Limit                                : N/A\n        Max Power Limit                                : N/A\n    EDPp Multiplier                                    : N/A\n    Clocks\n        Graphics                                       : 210 MHz\n        SM                                             : 210 MHz\n        Memory                                         : 6001 MHz\n        Video                                          : 990 MHz\n    Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Default Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Deferred Clocks\n        Memory                                         : N/A\n    Max Clocks\n        Graphics                                       : 3105 MHz\n        SM                                             : 3105 MHz\n        Memory                                         : 8001 MHz\n        Video                                          : 2415 MHz\n    Max Customer Boost Clocks\n        Graphics                                       : N/A\n    SM Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Memory Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n\n",
+  "records": [
+    {
+      "id": "coco-397133",
+      "patches": 748,
+      "channels": 1536,
+      "gemv": {
+        "relative_l2_to_fp32": 1.0383537301095203e-05,
+        "median_ms": 9.953682601917535,
+        "trials_ms": [
+          30.690191593021154,
+          10.038418392650783,
+          9.953682601917535,
+          9.891242999583483,
+          9.424408990889788
+        ]
+      },
+      "gemm": {
+        "relative_l2_to_fp32": 0.0,
+        "median_ms": 0.3137290012091398,
+        "trials_ms": [
+          0.3171804011799395,
+          0.31246559228748083,
+          0.313137995544821,
+          0.3233007970266044,
+          0.3137290012091398
+        ]
+      }
+    },
+    {
+      "id": "vqa-262148",
+      "patches": 720,
+      "channels": 1536,
+      "gemv": {
+        "relative_l2_to_fp32": 6.96165079716593e-06,
+        "median_ms": 7.56337100174278,
+        "trials_ms": [
+          8.302773197647184,
+          7.454055792186409,
+          7.56337100174278,
+          7.8449263935908675,
+          7.404521002899855
+        ]
+      },
+      "gemm": {
+        "relative_l2_to_fp32": 0.0,
+        "median_ms": 0.3238664008677006,
+        "trials_ms": [
+          0.32440259819850326,
+          0.3221962018869817,
+          0.3308768034912646,
+          0.31251319451257586,
+          0.3238664008677006
+        ]
+      }
+    },
+    {
+      "id": "ocr-003a8ae2ef43b901",
+      "patches": 748,
+      "channels": 1536,
+      "gemv": {
+        "relative_l2_to_fp32": 6.940347702766303e-06,
+        "median_ms": 8.396751200780272,
+        "trials_ms": [
+          7.99329619621858,
+          8.597495395224541,
+          8.396751200780272,
+          8.05138039868325,
+          8.880570391193032
+        ]
+      },
+      "gemm": {
+        "relative_l2_to_fp32": 0.0,
+        "median_ms": 0.30775779159739614,
+        "trials_ms": [
+          0.3052674001082778,
+          0.30893239891156554,
+          0.30953739769756794,
+          0.3077255911193788,
+          0.30775779159739614
+        ]
+      }
+    }
+  ],
+  "memory_profile": {
+    "activation_reserve_bytes": 536870912,
+    "graph_reserve_bytes": 67108864,
+    "checkpoint_load_peak_bytes": 4256666624,
+    "gpu_total_bytes": 8585216000,
+    "budget_bytes": 7297433600,
+    "kv_blocks": 256,
+    "kv_bytes": 939524096,
+    "allocated_after_init_bytes": 3155307520,
+    "model_weight_bytes": 2163843072,
+    "weight_quantization": {
+      "method": "awq_symmetric_w4a16",
+      "zero_point": false,
+      "zero_point_bytes": 0,
+      "group_size": 128,
+      "quantized_layers": 112,
+      "persistent_quantized_bytes": 727351296,
+      "dense_weight_shadow": false,
+      "shared_workspace_bytes": 50331648,
+      "prefill_dequant_min_rows": 512,
+      "workspace_limit_bytes": 50331648,
+      "split_k_projections": [
+        "model.layers.0.self_attn.o_proj",
+        "model.layers.1.self_attn.o_proj",
+        "model.layers.2.self_attn.o_proj",
+        "model.layers.3.self_attn.o_proj",
+        "model.layers.4.self_attn.o_proj",
+        "model.layers.5.self_attn.o_proj",
+        "model.layers.6.self_attn.o_proj",
+        "model.layers.7.self_attn.o_proj",
+        "model.layers.8.self_attn.o_proj",
+        "model.layers.9.self_attn.o_proj",
+        "model.layers.10.self_attn.o_proj",
+        "model.layers.11.self_attn.o_proj",
+        "model.layers.12.self_attn.o_proj",
+        "model.layers.13.self_attn.o_proj",
+        "model.layers.14.self_attn.o_proj",
+        "model.layers.15.self_attn.o_proj",
+        "model.layers.16.self_attn.o_proj",
+        "model.layers.17.self_attn.o_proj",
+        "model.layers.18.self_attn.o_proj",
+        "model.layers.19.self_attn.o_proj",
+        "model.layers.20.self_attn.o_proj",
+        "model.layers.21.self_attn.o_proj",
+        "model.layers.22.self_attn.o_proj",
+        "model.layers.23.self_attn.o_proj",
+        "model.layers.24.self_attn.o_proj",
+        "model.layers.25.self_attn.o_proj",
+        "model.layers.26.self_attn.o_proj",
+        "model.layers.27.self_attn.o_proj"
+      ],
+      "artifact_sha256": "3a4bc775d96df29c4813d143e2e439dafb5089f51cf139c6c228009f3eade2e7",
+      "calibration_manifest_sha256": "f49b54e2ab66737f37edde60ce3fcb0e84fe105c60f321b353c1943b77179328",
+      "scale_placement": [
+        {
+          "layer": 0,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 0,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 0,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 1,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 1,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 1,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 2,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 2,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 2,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 3,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 3,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 3,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 4,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 4,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 4,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 5,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 5,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 5,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 6,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 6,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 6,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 7,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 7,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 7,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 8,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 8,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 8,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 9,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 9,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 9,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 10,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 10,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 10,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 11,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 11,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 11,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 12,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 12,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 12,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 13,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 13,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 13,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 14,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 14,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 14,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 15,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 15,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 15,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 16,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 16,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 16,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 17,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 17,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 17,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 18,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 18,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 18,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 19,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 19,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 19,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 20,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 20,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 20,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 21,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 21,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 21,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 22,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 22,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 22,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 23,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 23,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 23,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 24,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 24,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 24,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 25,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 25,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 25,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 26,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 26,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 26,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 27,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 27,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 27,
+          "producer": "mlp.activation"
+        }
+      ],
+      "producer_fused_projections": 84,
+      "inline_scaled_projections": 28,
+      "vl_prefill_optimized": false,
+      "vl_prefill_policy": {
+        "o_proj_dense_min_rows": 128,
+        "down_proj_dense_min_rows": 129,
+        "qkv_128_tile": [
+          128,
+          32,
+          64,
+          2
+        ],
+        "otherwise": "legacy dispatch",
+        "symmetric_group128_only": true,
+        "extra_persistent_storage_bytes": 0
+      }
+    },
+    "visual_weight_bytes": 813914112
+  },
+  "hardware_end": "\n==============NVSMI LOG==============\n\nTimestamp                                              : Sun Oct 18 00:16:51 2026\nDriver Version                                         : 595.97\nCUDA Version                                           : 13.2\n\nAttached GPUs                                          : 1\nGPU 00000000:01:00.0\n    Performance State                                  : P0\n    Clocks Event Reasons\n        Idle                                           : Not Active\n        Applications Clocks Setting                    : Not Active\n        SW Power Cap                                   : Not Active\n        HW Slowdown                                    : Not Active\n            HW Thermal Slowdown                        : Not Active\n            HW Power Brake Slowdown                    : Not Active\n        Sync Boost                                     : Not Active\n        SW Thermal Slowdown                            : Not Active\n        Display Clock Setting                          : Not Active\n    Clocks Event Reasons Counters\n        SW Power Capping                               : 5008817312 us\n        Sync Boost                                     : 0 us\n        SW Thermal Slowdown                            : 4995285274 us\n        HW Thermal Slowdown                            : 10000 us\n        HW Power Braking                               : 0 us\n    Sparse Operation Mode                              : N/A\n    Temperature\n        GPU Current Temp                               : 75 C\n        GPU T.Limit Temp                               : 15 C\n        GPU Shutdown T.Limit Temp                      : -12 C\n        GPU Slowdown T.Limit Temp                      : -2 C\n        GPU Max Operating T.Limit Temp                 : 0 C\n        GPU Target Temperature                         : 87 C\n        Memory Current Temp                            : N/A\n        Memory Max Operating T.Limit Temp              : N/A\n    GPU Power Readings\n        Average Power Draw                             : 55.07 W\n        Instantaneous Power Draw                       : 27.47 W\n        Current Power Limit                            : 70.00 W\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : 55.00 W\n        Min Power Limit                                : 5.00 W\n        Max Power Limit                                : 130.00 W\n    Power Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    GPU Memory Power Readings \n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n    Module Power Readings\n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n        Current Power Limit                            : N/A\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : N/A\n        Min Power Limit                                : N/A\n        Max Power Limit                                : N/A\n    EDPp Multiplier                                    : N/A\n    Clocks\n        Graphics                                       : 2565 MHz\n        SM                                             : 2565 MHz\n        Memory                                         : 8001 MHz\n        Video                                          : 2190 MHz\n    Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Default Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Deferred Clocks\n        Memory                                         : N/A\n    Max Clocks\n        Graphics                                       : 3105 MHz\n        SM                                             : 3105 MHz\n        Memory                                         : 8001 MHz\n        Video                                          : 2415 MHz\n    Max Customer Boost Clocks\n        Graphics                                       : N/A\n    SM Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Memory Clock Samples\n        Duration                                       : Not Found\n        Number of Samples                              : Not Found\n        Max                                            : Not Found\n        Min                                            : Not Found\n        Avg                                            : Not Found\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n\n",
+  "schema_version": 1,
+  "metadata": {
+    "created_at_utc": "2026-10-17T16:16:51.074997+00:00",
+    "git_commit": "bda3e2e2824acf6b59decc7234ce7a8a111b931b",
+    "git_dirty": true,
+    "source_sha256": "09f7acf65bcba0c6866d5888825ff4bb5aad585a42501164daa1ebbc0e7954dc",
+    "python": "3.11.16",
+    "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "packages": {
+      "torch": "2.9.1",
+      "triton": "3.5.1",
+      "transformers": "4.57.3",
+      "safetensors": "0.7.0",
+      "huggingface-hub": "0.36.0",
+      "vllm": null
+    },
+    "cuda_runtime": "12.8",
+    "cuda_driver": "595.97",
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_memory_bytes": 8585216000,
+        "compute_capability": [
+          8,
+          9
+        ]
+      }
+    ],
+    "model": {
+      "source": "/home/jyp/projects/MinivLLM/artifacts/models/Qwen3-VL-2B-Instruct",
+      "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+      "local_path": "/home/jyp/projects/MinivLLM/artifacts/models/Qwen3-VL-2B-Instruct",
+      "weight_manifest": [
+        {
+          "name": "model.safetensors",
+          "bytes": 4255140312,
+          "sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0"
+        }
+      ],
+      "weight_manifest_sha256": "9065553414524564e1bac30c005dff621ba946fbcbe70ed43b938d4be4bcc0a0",
+      "metadata_sha256": {
+        "chat_template.json": "6f8a6a55027e3da5160105556cda5dd69f6423f1c32645f6730d32de7773d0c4",
+        "config.json": "bec4b3d446efa05807365c9e1cec03ac590836879d02f3a6da879971154bdd3b",
+        "generation_config.json": "1e241830b48b397cb0900101421df5450baddc7adf01e5fc86b5615865f3bae4",
+        "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "tokenizer.json": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7",
+        "tokenizer_config.json": "c2da771801886ad9ae98181793ffd3dfb7f1af30f6f7c6a4e15d7dbba52e2399",
+        "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+        "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+      },
+      "download_revisions": [
+        "89644892e4d85e24eaac8bacfd4f463576704203"
+      ]
+    },
+    "command": [
+      "/home/jyp/projects/MinivLLM/benchmarks/multimodal/benchmark_pipeline.py",
+      "--mode",
+      "patch",
+      "--output",
+      "/tmp/minivllm-vl-pipeline/patch.json"
+    ]
+  },
+  "engine_config": {
+    "max_model_length": 2048,
+    "max_num_sequences": 4,
+    "max_cached_blocks": 256,
+    "enable_chunked_prefill": true,
+    "max_prefill_chunk_tokens": 128,
+    "max_num_batched_tokens": 512,
+    "vision_cache_bytes": 0,
+    "weight_quantization": "awq",
+    "awq_checkpoint": "/home/jyp/projects/MinivLLM/artifacts/awq/qwen3-vl-2b",
+    "awq_prefill_optimized": false,
+    "vision_patch_backend": "gemv",
+    "optimize_inputs": false
+  },
+  "workload": {
+    "cases": 408,
+    "batch": 4,
+    "chunk": 128,
+    "budget": 512,
+    "setting": "all",
+    "evaluation_sha256": "409de04d864ce6bb83ffed79bb96999271fd4dd308564e44bdbd1b26177e2113"
+  },
+  "measurement": {
+    "output_tokens": 16,
+    "stress_output_tokens": 32,
+    "cpu_threads": 4,
+    "vision_cache": false,
+    "clocks_locked": false
+  }
+}

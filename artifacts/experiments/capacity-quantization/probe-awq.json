@@ -1,0 +1,538 @@
+{
+  "complete": true,
+  "variant": "awq",
+  "actual_config": {
+    "model": "/home/jyp/projects/MinivLLM/artifacts/models/Qwen3-VL-2B-Instruct",
+    "dtype": "float16",
+    "max_model_length": 8192,
+    "block_size": 32,
+    "max_image_pixels": 200704,
+    "min_image_pixels": 1024,
+    "enforce_eager": false,
+    "gpu_memory_utilization": 0.85,
+    "max_num_sequences": 8,
+    "max_num_batched_tokens": 512,
+    "max_cached_blocks": 886,
+    "max_pending_requests": 16,
+    "enable_chunked_prefill": true,
+    "max_prefill_chunk_tokens": 128,
+    "vision_cache_bytes": 0,
+    "vision_cache_entries": 16,
+    "vision_patch_backend": "gemm",
+    "optimize_inputs": true,
+    "weight_quantization": "awq",
+    "weight_group_size": 128,
+    "awq_checkpoint": "/home/jyp/projects/MinivLLM/artifacts/awq/qwen3-vl-2b",
+    "awq_prefill_optimized": false,
+    "awq_prefill_kernel": "legacy",
+    "awq_weight_layout": "row",
+    "kv_cache_quantization": null,
+    "kv_cache_bits": 4,
+    "kv_cache_group_size": 32,
+    "kv_cache_residual_tokens": 64,
+    "kv_cache_metadata_dtype": "float16",
+    "kv_cache_direct_write": true,
+    "model_name_or_path": "/home/jyp/projects/MinivLLM/artifacts/models/Qwen3-VL-2B-Instruct",
+    "world_size": 1,
+    "num_kv_heads": 8,
+    "num_layers": 28,
+    "hidden_size": 2048,
+    "head_dim": 128,
+    "enable_prefix_caching": false
+  },
+  "memory": {
+    "activation_reserve_bytes": 536870912,
+    "graph_reserve_bytes": 67108864,
+    "checkpoint_load_peak_bytes": 4256666624,
+    "gpu_total_bytes": 8585216000,
+    "budget_bytes": 7297433600,
+    "kv_blocks": 886,
+    "kv_bytes": 3251634176,
+    "allocated_after_init_bytes": 5468489728,
+    "model_weight_bytes": 2163843072,
+    "weight_quantization": {
+      "method": "awq_symmetric_w4a16",
+      "zero_point": false,
+      "zero_point_bytes": 0,
+      "group_size": 128,
+      "quantized_layers": 112,
+      "persistent_quantized_bytes": 727351296,
+      "dense_weight_shadow": false,
+      "shared_workspace_bytes": 50331648,
+      "prefill_dequant_min_rows": 512,
+      "workspace_limit_bytes": 50331648,
+      "split_k_projections": [
+        "model.layers.0.self_attn.o_proj",
+        "model.layers.1.self_attn.o_proj",
+        "model.layers.2.self_attn.o_proj",
+        "model.layers.3.self_attn.o_proj",
+        "model.layers.4.self_attn.o_proj",
+        "model.layers.5.self_attn.o_proj",
+        "model.layers.6.self_attn.o_proj",
+        "model.layers.7.self_attn.o_proj",
+        "model.layers.8.self_attn.o_proj",
+        "model.layers.9.self_attn.o_proj",
+        "model.layers.10.self_attn.o_proj",
+        "model.layers.11.self_attn.o_proj",
+        "model.layers.12.self_attn.o_proj",
+        "model.layers.13.self_attn.o_proj",
+        "model.layers.14.self_attn.o_proj",
+        "model.layers.15.self_attn.o_proj",
+        "model.layers.16.self_attn.o_proj",
+        "model.layers.17.self_attn.o_proj",
+        "model.layers.18.self_attn.o_proj",
+        "model.layers.19.self_attn.o_proj",
+        "model.layers.20.self_attn.o_proj",
+        "model.layers.21.self_attn.o_proj",
+        "model.layers.22.self_attn.o_proj",
+        "model.layers.23.self_attn.o_proj",
+        "model.layers.24.self_attn.o_proj",
+        "model.layers.25.self_attn.o_proj",
+        "model.layers.26.self_attn.o_proj",
+        "model.layers.27.self_attn.o_proj"
+      ],
+      "artifact_sha256": "3a4bc775d96df29c4813d143e2e439dafb5089f51cf139c6c228009f3eade2e7",
+      "calibration_manifest_sha256": "f49b54e2ab66737f37edde60ce3fcb0e84fe105c60f321b353c1943b77179328",
+      "scale_placement": [
+        {
+          "layer": 0,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 0,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 0,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 1,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 1,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 1,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 2,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 2,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 2,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 3,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 3,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 3,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 4,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 4,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 4,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 5,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 5,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 5,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 6,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 6,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 6,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 7,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 7,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 7,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 8,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 8,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 8,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 9,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 9,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 9,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 10,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 10,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 10,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 11,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 11,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 11,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 12,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 12,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 12,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 13,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 13,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 13,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 14,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 14,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 14,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 15,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 15,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 15,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 16,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 16,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 16,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 17,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 17,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 17,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 18,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 18,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 18,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 19,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 19,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 19,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 20,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 20,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 20,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 21,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 21,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 21,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 22,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 22,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 22,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 23,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 23,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 23,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 24,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 24,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 24,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 25,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 25,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 25,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 26,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 26,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 26,
+          "producer": "mlp.activation"
+        },
+        {
+          "layer": 27,
+          "producer": "input_layernorm"
+        },
+        {
+          "layer": 27,
+          "producer": "post_attention_layernorm"
+        },
+        {
+          "layer": 27,
+          "producer": "mlp.activation"
+        }
+      ],
+      "producer_fused_projections": 84,
+      "inline_scaled_projections": 28,
+      "prefill_kernel": "legacy",
+      "mlp_kernel_policy": {
+        "active": false,
+        "gate_up_fused_min_rows": 128,
+        "gate_up_tile": [
+          128,
+          64,
+          64,
+          2,
+          4
+        ],
+        "down_proj_fused_min_rows": 64,
+        "down_proj_tile": [
+          128,
+          32,
+          64,
+          2,
+          4
+        ],
+        "down_proj_dense_min_rows": 129,
+        "dense_workspace_required": true,
+        "symmetric_group128_row_only": true,
+        "extra_persistent_storage_bytes": 0
+      },
+      "vl_prefill_optimized": false,
+      "vl_prefill_policy": {
+        "o_proj_dense_min_rows": 128,
+        "down_proj_dense_min_rows": 129,
+        "qkv_128_tile": [
+          128,
+          32,
+          64,
+          2
+        ],
+        "otherwise": "legacy dispatch",
+        "symmetric_group128_only": true,
+        "extra_persistent_storage_bytes": 0
+      },
+      "runtime_layout": {
+        "layout": "row",
+        "layers": 112,
+        "seconds": 0.0005279850010992959,
+        "packed_bytes_before": 704643072,
+        "packed_bytes_after": 704643072,
+        "second_packed_copy": false,
+        "checkpoint_layout": "row",
+        "scales_layout": "row",
+        "zero_points_layout": "row"
+      }
+    },
+    "visual_weight_bytes": 813914112
+  },
+  "schema_version": 1,
+  "metadata": {
+    "created_at_utc": "2026-10-18T10:09:00.146636+00:00",
+    "git_commit": "bda3e2e2824acf6b59decc7234ce7a8a111b931b",
+    "git_dirty": true,
+    "source_sha256": "32af8fa5aebdf76196d83fad4df3c5502af1d4eaccec767eee7bef91018b6bac",
+    "python": "3.11.16",
+    "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "packages": {
+      "torch": "2.9.1",
+      "triton": "3.5.1",
+      "transformers": "4.57.3",
+      "safetensors": "0.7.0",
+      "huggingface-hub": "0.36.0",
+      "vllm": null
+    },
+    "cuda_runtime": "12.8",
+    "cuda_driver": "595.97",
+    "gpus": [
+      {
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_memory_bytes": 8585216000,
+        "compute_capability": [
+          8,
+          9
+        ]
+      }
+    ],
+    "model": null,
+    "command": [
+      "artifacts/experiments/capacity-quantization/probe_capacity.py",
+      "awq"
+    ]
+  },
+  "engine_config": {
+    "max_model_length": 8192,
+    "max_num_sequences": 8,
+    "max_cached_blocks": 2048,
+    "enable_chunked_prefill": true,
+    "max_prefill_chunk_tokens": 128,
+    "max_num_batched_tokens": 512,
+    "vision_cache_bytes": 0,
+    "weight_quantization": "awq",
+    "awq_checkpoint": "/home/jyp/projects/MinivLLM/artifacts/awq/qwen3-vl-2b",
+    "gpu_memory_utilization": 0.85,
+    "awq_prefill_optimized": false,
+    "awq_prefill_kernel": "legacy"
+  },
+  "workload": {},
+  "measurement": {}
+}

@@ -86,9 +86,14 @@ def source_fingerprint():
         "pyproject.toml",
         "uv.lock",
         "benchmarks/baseline_config.json",
+        "benchmarks/kivi_config.json",
+        "benchmarks/rtn_config.json",
+        "benchmarks/awq_config.json",
         "benchmarks/data/manifest.json",
         "benchmarks/data/evaluation.jsonl",
         "benchmarks/data/calibration.jsonl",
+        "benchmarks/data/awq_validation.jsonl",
+        "benchmarks/data/awq_validation_manifest.json",
     ):
         path = ROOT / name
         if path.exists():
